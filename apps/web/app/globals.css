@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* === Yango design-system =====================================
+ *  Tokens + components from src/ — copied 1:1 into _components/yango/
+ *  so apps/web ships them in its own bundle without cross-workspace
+ *  imports. Keep edits here in sync with the Storybook canon. */
+@import "./_components/yango/colors.css";
+
+/* === Yango brand fonts (local TTF) === */
+
+@font-face {
+  font-family: "Yango Text";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/yango/YangoText_Rg.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Yango Text";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/yango/YangoText_Md.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Yango Text";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/yango/YangoText_Bd.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Yango Text";
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/yango/YangoText_XBd.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Yango Text";
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/yango/YangoText_Blk.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Yango Group Headline";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/yango-headline/Yango_Group_Headline-VF-ital0.0.ttf") format("truetype-variations");
+}
+
+@theme {
+  --font-sans: "Yango Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Yango Group Headline", "Yango Text", system-ui, sans-serif;
+
+  /* Brand gradients (theme-independent, lifted 1:1 from src/index.css). */
+  --gradient-plus: linear-gradient(
+    90deg,
+    #9c38ff 0%,
+    #9c38ff 38.3%,
+    #a832f7 53.77%,
+    #b72aec 66.4%,
+    #c537d6 74.07%,
+    #d445bf 80.63%,
+    #e656a2 86.76%,
+    #ef7487 92.95%,
+    #ffa858 100%
+  );
+  --gradient-accent: linear-gradient(135deg, #a332ff 54%, #d633ff 100%);
+  --gradient-accent-hover: linear-gradient(135deg, #8a36e2 54%, #b53de3 100%);
+
+  /* Strong custom easings (Emil curves). */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html,
+body {
+  background: var(--color-surface-1);
+  color: var(--color-fill-1);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+}
+
+html { overflow-x: clip; }
+
+/* === Display utilities (Yango Group Headline @ weight 750, Figma) === */
+.text-display-xxxl {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7vw, 80px);
+  line-height: 0.96;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.text-display-xxl {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.5vw, 64px);
+  line-height: 0.98;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+.text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.2vw, 48px);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.text-display-l {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 750;
+}
+.text-display-m {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 750;
+}
+
+/* === Animations & micro-interactions === */
+@keyframes plus-shift {
+  0%   { background-position:   0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position:   0% 50%; }
+}
+@keyframes yp-spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+.bg-plus-animated {
+  background: var(--gradient-plus);
+  background-size: 200% 200%;
+  animation: plus-shift 14s linear infinite;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0;
+  animation: rise-in 0.6s var(--ease-out-strong) forwards;
+}
+
+.press-feedback {
+  transition: transform 160ms var(--ease-out-strong);
+}
+.press-feedback:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .bg-plus-animated { animation: none; }
+  .press-feedback:active { transform: none; }
+}

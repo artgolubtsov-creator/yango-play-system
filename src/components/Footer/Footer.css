@@ -1,0 +1,211 @@
+/* Footer — Figma 1:5505 (desktop), 1:5585 (touch). Solid-black surface. */
+
+[data-yp-footer] {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	background: #000;
+	color: #fff;
+	font-family: var(--font-sans);
+}
+
+/* Top hairline runs the full width of the footer (Figma node 1:5544). */
+[data-yp-footer]::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 1px;
+	background: rgb(255 255 255 / 0.1);
+	pointer-events: none;
+}
+
+/* === Desktop frame === */
+
+[data-yp-footer][data-variant="desktop"] {
+	gap: 16px;
+	padding-block: 16px;
+}
+
+/* Fluid horizontal padding: 60px at 1440 viewport down to 16px on phones.
+ * 4.16vw ≈ 60px when viewport = 1440. */
+[data-yp-footer][data-variant="desktop"] [data-yp-footer-contact] {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	padding-inline: clamp(16px, 4.16vw, 60px);
+	width: 100%;
+}
+
+[data-yp-footer][data-variant="desktop"] [data-yp-footer-wrapper] {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	padding-block: 32px;
+	width: 100%;
+}
+
+[data-yp-footer][data-variant="desktop"] [data-yp-footer-col] {
+	flex: 1 0 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+}
+
+/* Social cluster sits top-aligned with column titles (Figma 1:5527).
+ * align-self: flex-start prevents the parent wrapper from stretching it
+ * to the height of the longest column, which would push icons to the
+ * vertical centre of the wrapper. */
+[data-yp-footer][data-variant="desktop"] [data-yp-footer-social] {
+	flex: 1 0 0;
+	min-width: 0;
+	align-self: flex-start;
+	display: flex;
+	gap: 24px;
+	align-items: center;
+	justify-content: flex-end;
+	padding-inline-start: clamp(16px, 4.16vw, 60px);
+}
+
+[data-yp-footer][data-variant="desktop"] [data-yp-footer-sep] {
+	width: 100%;
+	height: 1px;
+	background: rgb(255 255 255 / 0.08);
+}
+
+[data-yp-footer][data-variant="desktop"] [data-yp-footer-legal] {
+	padding-inline: clamp(16px, 4.16vw, 60px);
+	display: flex;
+	align-items: center;
+}
+
+/* At narrow widths the 4-column row gets cramped — wrap link columns onto
+ * 2 lines, with social staying right-aligned via margin-left:auto. */
+@container (max-width: 900px) {
+	[data-yp-footer][data-variant="desktop"] [data-yp-footer-wrapper] {
+		flex-wrap: wrap;
+		row-gap: 32px;
+	}
+	[data-yp-footer][data-variant="desktop"] [data-yp-footer-col] {
+		flex: 1 0 calc(50% - 12px);
+	}
+	[data-yp-footer][data-variant="desktop"] [data-yp-footer-social] {
+		flex: 0 0 100%;
+		justify-content: flex-start;
+		padding-inline-start: 0;
+	}
+}
+
+[data-yp-footer][data-variant="desktop"] {
+	container-type: inline-size;
+}
+
+/* === Touch frame === */
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-contact] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+	padding-block-start: 20px;
+	padding-inline: 16px;
+}
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-sep-top] {
+	width: 100%;
+	max-width: 343px;
+	height: 1px;
+	background: rgb(255 255 255 / 0.08);
+}
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-wrapper] {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	width: 100%;
+}
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-col] {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+	width: 100%;
+}
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-social-row] {
+	display: flex;
+	gap: 24px;
+	align-items: center;
+	justify-content: flex-start;
+	padding: 0 16px 16px;
+}
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-legal] {
+	display: flex;
+	justify-content: center;
+	padding: 30px 19px;
+}
+
+[data-yp-footer][data-variant="touch"] [data-yp-footer-legal] > * {
+	max-width: 337px;
+	text-align: center;
+}
+
+/* === Typography (Figma Caption 1 / Caption 2) === */
+
+[data-yp-footer-col-title] {
+	margin: 0;
+	font-size: 15px;
+	line-height: 20px;
+	font-weight: 500;
+	color: #fff;
+}
+
+[data-yp-footer-link] {
+	font-size: 15px;
+	line-height: 20px;
+	font-weight: 400;
+	color: rgb(255 255 255 / 0.6);
+	text-decoration: none;
+	transition: color 0.2s ease;
+}
+
+[data-yp-footer-link]:hover {
+	color: #fff;
+}
+
+[data-yp-footer-link]:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+[data-yp-footer-legal] {
+	font-size: 13px;
+	line-height: 16px;
+	font-weight: 400;
+	color: rgb(255 255 255 / 0.6);
+}
+
+/* Social icons inside footer slot — keep them muted and add hover. */
+[data-yp-footer-social] a,
+[data-yp-footer-social-row] a {
+	display: inline-flex;
+	color: rgb(255 255 255 / 0.6);
+	transition: color 0.2s ease;
+}
+
+[data-yp-footer-social] a:hover,
+[data-yp-footer-social-row] a:hover {
+	color: #fff;
+}
+
+[data-yp-footer-social] a:focus-visible,
+[data-yp-footer-social-row] a:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 4px;
+	border-radius: 4px;
+}

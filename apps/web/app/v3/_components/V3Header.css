@@ -1,0 +1,101 @@
+/* Progressive backdrop blur for V3Header — lifted from Yango DS Navigation
+   (src/components/Navigation/Navigation.css §progressive blur). Stacking
+   layers with increasing blur radius + narrowing mask = true intensity ramp
+   (sharp at bottom edge, heavy blur at top), not a sheet blur with hard cut. */
+
+[data-v3] .v3-header {
+	position: sticky;
+	top: 0;
+	z-index: 300;
+}
+
+[data-v3] .v3-header-blur {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 84px;
+	pointer-events: none;
+}
+
+@media (min-width: 768px) {
+	[data-v3] .v3-header-blur { height: 96px; }
+}
+
+[data-v3] .v3-header-blur > span {
+	transition:
+		-webkit-backdrop-filter 320ms cubic-bezier(0.23, 1, 0.32, 1),
+		backdrop-filter 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-v3] .v3-header-blur > span {
+	position: absolute;
+	inset: 0;
+	display: block;
+}
+
+/* At rest (top of page) — blur=0 so the header is completely transparent.
+   When [data-scrolled="true"] flips, each stage animates to its target
+   blur value via the transition above. */
+[data-v3] .v3-header-blur > span[data-stage="1"] {
+	-webkit-backdrop-filter: blur(0px);
+	        backdrop-filter: blur(0px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
+	        mask: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
+}
+[data-v3] .v3-header-blur > span[data-stage="2"] {
+	-webkit-backdrop-filter: blur(0px);
+	        backdrop-filter: blur(0px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 75%, transparent 100%);
+	        mask: linear-gradient(180deg, #000 0%, #000 75%, transparent 100%);
+}
+[data-v3] .v3-header-blur > span[data-stage="3"] {
+	-webkit-backdrop-filter: blur(0px);
+	        backdrop-filter: blur(0px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 50%, transparent 75%);
+	        mask: linear-gradient(180deg, #000 0%, #000 50%, transparent 75%);
+}
+[data-v3] .v3-header-blur > span[data-stage="4"] {
+	-webkit-backdrop-filter: blur(0px);
+	        backdrop-filter: blur(0px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 25%, transparent 50%);
+	        mask: linear-gradient(180deg, #000 0%, #000 25%, transparent 50%);
+}
+
+[data-v3] .v3-header[data-scrolled="true"] .v3-header-blur > span[data-stage="1"] {
+	-webkit-backdrop-filter: blur(2px);
+	        backdrop-filter: blur(2px);
+}
+[data-v3] .v3-header[data-scrolled="true"] .v3-header-blur > span[data-stage="2"] {
+	-webkit-backdrop-filter: blur(6px);
+	        backdrop-filter: blur(6px);
+}
+[data-v3] .v3-header[data-scrolled="true"] .v3-header-blur > span[data-stage="3"] {
+	-webkit-backdrop-filter: blur(12px);
+	        backdrop-filter: blur(12px);
+}
+[data-v3] .v3-header[data-scrolled="true"] .v3-header-blur > span[data-stage="4"] {
+	-webkit-backdrop-filter: blur(24px);
+	        backdrop-filter: blur(24px);
+}
+
+/* Soft dark gradient on top of the blur stack — gives the logo / nav text
+   enough contrast against bright posters without a hard cut-off. Kept
+   light so it doesn't smudge the first row of posters underneath. */
+[data-v3] .v3-header-tint {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 72px;
+	pointer-events: none;
+	background: linear-gradient(180deg, rgb(0 0 0 / 0.4) 0%, rgb(0 0 0 / 0.15) 60%, transparent 100%);
+	opacity: 0;
+	transition: opacity 220ms ease;
+}
+
+@media (min-width: 768px) {
+	[data-v3] .v3-header-tint { height: 80px; }
+}
+
+[data-v3] .v3-header[data-scrolled="true"] .v3-header-tint { opacity: 1; }

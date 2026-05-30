@@ -1,0 +1,394 @@
+/* Paywall section — 21st.dev pricing-section layout: centered title and
+   tab row, then a 3-column card grid with each card carrying a soft
+   purple/pink ambient glow ramping up at the bottom edge. The featured
+   card glows brightest; the others share a subdued treatment. */
+
+/* === Entry & period-switch animations === */
+
+@keyframes v3-fade-up {
+	from { opacity: 0; transform: translateY(16px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+/* iOS-counter style: each digit drops in from above. Position-keyed —
+   only digits that actually changed remount and replay the keyframe,
+   the rest stay still. Stagger via inline animation-delay reads as
+   the row rolling left-to-right. */
+@keyframes v3-digit-drop {
+	from {
+		opacity: 0;
+		transform: translateY(-0.5em);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Header + tabs + cards hidden by default; data-revealed (set by an
+   IntersectionObserver on the section) replays the keyframes when the
+   section actually scrolls into view. Stagger via animation-delay. */
+.v3-paywall .v3-paywall-header > *,
+.v3-paywall .v3-plan-card {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+.v3-paywall[data-revealed="true"] .v3-paywall-header > * {
+	animation: v3-fade-up 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.v3-paywall[data-revealed="true"] .v3-paywall-header > *:nth-child(1) { animation-delay: 0ms; }
+.v3-paywall[data-revealed="true"] .v3-paywall-header > *:nth-child(2) { animation-delay: 100ms; }
+
+.v3-paywall[data-revealed="true"] .v3-plan-card {
+	animation: v3-fade-up 600ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.v3-paywall[data-revealed="true"] .v3-plan-card:nth-child(1) { animation-delay: 200ms; }
+.v3-paywall[data-revealed="true"] .v3-plan-card:nth-child(2) { animation-delay: 260ms; }
+.v3-paywall[data-revealed="true"] .v3-plan-card:nth-child(3) { animation-delay: 320ms; }
+
+.v3-plan-card-price-amount {
+	display: inline-block;
+}
+
+.v3-digit-ticker {
+	display: inline-flex;
+	/* tabular-nums keeps digit widths uniform so the row doesn't jump
+	   when "289" → "499". */
+	font-variant-numeric: tabular-nums;
+}
+
+.v3-digit-slot {
+	display: inline-block;
+	animation: v3-digit-drop 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.v3-plan-card-per-month {
+	animation: v3-fade-up 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-paywall .v3-paywall-header > *,
+	.v3-paywall .v3-plan-card,
+	.v3-digit-slot,
+	.v3-plan-card-per-month {
+		animation: none;
+	}
+}
+
+/* Top gap to the preceding carousel halved vs. the default v3-section
+   rhythm — Trending Now → paywall is the same content stream, doesn't
+   need a full section gutter. */
+[data-v3] .v3-section.v3-paywall {
+	padding-block-start: 56px;
+}
+@media (min-width: 768px) {
+	[data-v3] .v3-section.v3-paywall {
+		padding-block-start: 32px;
+	}
+}
+
+.v3-paywall-header {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 28px;
+}
+
+@media (min-width: 768px) {
+	/* Desktop: split title left, period tabs right on one row. */
+	.v3-paywall-header {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		text-align: start;
+		gap: 24px;
+	}
+}
+
+.v3-paywall-grid {
+	margin-top: 32px;
+	display: grid;
+	/* Wider vertical gap on mobile so a card's MOST POPULAR badge doesn't
+	   sit inside the previous card's bottom area. */
+	gap: 36px;
+	grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+	.v3-paywall-grid {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 24px;
+		margin-top: 56px;
+	}
+	.v3-plan-card { padding: 32px 28px 28px; min-height: 460px; }
+	[data-v3] .v3-plan-card-badge { inset-inline-start: 28px; }
+}
+
+.v3-paywall-fine {
+	margin-top: 32px;
+	text-align: center;
+	max-width: 64ch;
+	margin-inline: auto;
+}
+
+/* === Plan card === */
+
+.v3-plan-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	/* Mobile: 24px top, 16px other sides. Desktop overrides below. */
+	padding: 24px 16px 16px;
+	border-radius: 20px;
+	/* Multi-radial bg per dhiluxui reference, mapped to Yango brand HSL.
+	   Three dark spots at top keep the upper half black; three Yango
+	   colour radials (purple → pink → spark aberration) bleed across
+	   the bottom corners. Inset top-rim highlight gives the glass feel. */
+	background-color: #0a0a10;
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 49% 30%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 14% 26%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(273 82% 50%) 0px, transparent 85%),
+		radial-gradient(at 41% 94%, hsl(335 100% 74%) 0px, transparent 85%),
+		radial-gradient(at 100% 99%, hsl(299 76% 47%) 0px, transparent 85%);
+	/* Outline drawn as an outset box-shadow (1px spread) instead of a
+	   border. The shadow lives OUTSIDE the element on the dark page bg,
+	   so the semi-transparent radials inside the card can't bleed into
+	   the rim pixels — that was the source of the "orange top stroke"
+	   on Crunchyroll. Border-radius still rounds the shadow. */
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+	/* No overflow:hidden / clip-path here — they were producing top-edge
+	   render artefacts when combined with the per-tier filter. The badge
+	   sits on the card via absolute positioning and naturally hangs
+	   above the card box without any clipping. */
+	overflow: visible;
+	isolation: isolate;
+	transition:
+		transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+		box-shadow 280ms cubic-bezier(0.23, 1, 0.32, 1),
+		filter 320ms ease;
+}
+
+.v3-plan-card[data-featured="true"] {
+	/* Conic ::before is the visible outline — kill the 1px white outset
+	   shadow and keep only the soft purple halo. */
+	filter: saturate(1.12);
+	box-shadow: 0 28px 56px -16px rgb(129 25 233 / 0.55);
+}
+
+/* === Per-tier glow variants === */
+
+/* Basic — muted: same recipe, but the colour radials are dialled way
+   down in saturation/lightness so the glow whispers instead of shouts.
+   Filter avoided here because it dims the text too. */
+.v3-plan-card[data-tier="BASIC"] {
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 49% 30%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 14% 26%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(273 32% 26%) 0px, transparent 85%),
+		radial-gradient(at 41% 94%, hsl(335 28% 32%) 0px, transparent 85%),
+		radial-gradient(at 100% 99%, hsl(299 32% 28%) 0px, transparent 85%);
+}
+
+/* Crunchyroll — orange/amber/red bleed in tribute to the brand. */
+.v3-plan-card[data-tier="CRUNCHYROLL"] {
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 49% 30%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 14% 26%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(20 90% 52%) 0px, transparent 85%),
+		radial-gradient(at 41% 94%, hsl(35 100% 64%) 0px, transparent 85%),
+		radial-gradient(at 100% 99%, hsl(8 88% 56%) 0px, transparent 85%);
+	/* Re-state the outline shadow because this rule overrides background
+	   on Crunchyroll; box-shadow inherits from base. (Repeated here so
+	   we don't lose it through cascade order.) */
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+/* Animated conic-gradient ring behind the featured card border. Animates
+   a registered @property so the conic gradient's `from` angle sweeps
+   smoothly. Masked into a 1px border ring via mask-composite. */
+@property --v3-plan-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+
+.v3-plan-card[data-featured="true"]::before {
+	content: "";
+	position: absolute;
+	/* -1px outset so the conic ring sits directly OVER the element's
+	   border instead of inside it — otherwise the stock border and the
+	   ring stack as two parallel strokes. Now safe because clip-path is
+	   gone. */
+	inset: -1px;
+	border-radius: inherit;
+	padding: 1px;
+	background: conic-gradient(
+		from var(--v3-plan-angle),
+		rgb(129 25 233 / 0) 0%,
+		rgb(212 27 216 / 0.85) 25%,
+		rgb(255 123 172 / 0.6) 50%,
+		rgb(212 27 216 / 0.85) 75%,
+		rgb(129 25 233 / 0) 100%
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	        mask-composite: exclude;
+	animation: v3-plan-border-rotate 8s linear infinite;
+	z-index: 1;
+	pointer-events: none;
+}
+
+@keyframes v3-plan-border-rotate {
+	to { --v3-plan-angle: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-plan-card[data-featured="true"]::before { animation: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.v3-plan-card:hover {
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.36);
+		filter: saturate(1.1) brightness(1.04);
+	}
+	.v3-plan-card[data-featured="true"]:hover {
+		box-shadow: 0 28px 56px -16px rgb(129 25 233 / 0.7);
+		filter: saturate(1.22) brightness(1.05);
+	}
+}
+
+[data-v3] .v3-plan-card-badge {
+	position: absolute;
+	top: -24px;
+	/* Stays inline with the card's inner left edge — 16px mobile,
+	   28px desktop (matches .v3-plan-card padding). */
+	inset-inline-start: 16px;
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 14px;
+	border-radius: 9999px;
+	/* Typography inherits from .v3-body class on the element — same
+	   family/size as benefit bullets. Badge keeps slightly heavier
+	   weight for legibility on the gradient pill. */
+	font-weight: 600;
+	color: #fff;
+	background: var(--gradient-plus, linear-gradient(135deg, #8119e9, #d41bd8));
+	box-shadow: 0 8px 22px -6px rgb(129 25 233 / 0.6);
+	z-index: 2;
+}
+
+.v3-plan-card-head {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.v3-plan-card-name {
+	color: var(--color-fill-1);
+}
+
+.v3-plan-card-name-logo {
+	display: inline-block;
+	height: 0.9em;
+	width: auto;
+	vertical-align: -0.09em;
+	margin-inline-start: 2px;
+}
+
+.v3-plan-card-tagline {
+	color: var(--color-fill-3);
+	margin-top: 8px;
+}
+
+.v3-plan-card-price {
+	margin-top: 24px;
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	/* Min-height matches desktop digit cap height. Smaller on mobile so
+	   the gap to ≈ ... / month doesn't grow when the digit shrinks. */
+	min-height: 44px;
+}
+@media (min-width: 768px) {
+	.v3-plan-card-price { min-height: 60px; }
+}
+
+.v3-plan-card-price-amount {
+	color: var(--color-fill-1);
+}
+
+.v3-plan-card-price-currency {
+	color: var(--color-fill-3);
+}
+
+.v3-plan-card-price-unavailable {
+	color: var(--color-fill-4);
+}
+
+[data-v3] .v3-plan-card-per-month {
+	margin-top: -10px;
+	font-weight: 500;
+	color: var(--color-fill-3) !important;
+	min-height: 22px;
+}
+
+.v3-plan-card-benefits {
+	margin-top: 14px;
+	display: flex;
+	flex-direction: column;
+	/* Mobile bullets sit tighter; desktop breathes more (override below). */
+	gap: 6px;
+	flex: 1;
+}
+@media (min-width: 768px) {
+	.v3-plan-card-benefits { gap: 8px; }
+}
+
+.v3-plan-card-benefit {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	/* Medium weight from DS — typography comes from v3-body-s class. */
+	font-weight: 500;
+	color: var(--color-fill-2);
+}
+
+.v3-plan-card-benefit-icon {
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgb(129 25 233 / 0.18);
+	color: #c594ff;
+	margin-top: 2px;
+}
+
+/* Crunchyroll tier — orange-tinted check icons in tribute to the brand
+   colour. Other tiers (Basic + Premium) share the default purple. */
+.v3-plan-card[data-tier="CRUNCHYROLL"] .v3-plan-card-benefit-icon {
+	background: rgb(244 117 33 / 0.22);
+	color: #ffb27a;
+}
+
+.v3-plan-card-cta {
+	margin-top: 28px;
+}
+
+/* Featured CTA wears the light-theme primary button — flips the two
+   button color tokens locally so DS Button type=primary renders white
+   bg + dark text without leaving the dark v3 surface. */
+.v3-plan-card-cta[data-theme="light"] {
+	--color-button-extra-3: rgb(242 242 242 / 0.9);
+	--color-button-inverted: #1f1f1f;
+}

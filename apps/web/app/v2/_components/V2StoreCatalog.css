@@ -1,0 +1,526 @@
+/* V2 store catalog — gift-card / voucher grid. Each SKU is a card you
+   buy, not a plan you subscribe to. Per-tier glow + featured outline
+   reuse the V3Paywall recipe so /v2 matches the main page. */
+
+/* Catalog sits right under a short hero — trim the default v3-section
+   top gutter so the first shelf doesn't float far from the hero. */
+[data-v3] .v3-section.v2-catalog {
+	padding-block-start: 16px;
+}
+@media (min-width: 768px) {
+	[data-v3] .v3-section.v2-catalog {
+		padding-block-start: 24px;
+	}
+}
+
+/* === Mobile tier switcher ===
+   The switcher is a mobile-only affordance. On desktop all three shelves
+   stack and stay visible at once, so no switching is needed. */
+.v2-catalog-desktop {
+	display: none;
+}
+@media (min-width: 768px) {
+	.v2-catalog-bar,
+	.v2-catalog-mobile {
+		display: none;
+	}
+	.v2-catalog-desktop {
+		display: block;
+	}
+}
+
+/* Sticky switcher — pins right under the 68px header (small top inset so
+   the tabs tuck in tight). No solid fill: a progressive blur fades in
+   only once the bar is pinned. */
+.v2-catalog-bar {
+	position: sticky;
+	top: 68px;
+	z-index: 20;
+	padding: 4px 0 12px;
+}
+
+/* Progressive blur stack — four layers, each with a heavier blur and a
+   mask that narrows per stage, so the blur ramps (sharp at the bottom
+   edge where fresh content enters, heavy toward the top). Same recipe
+   as V3Header. The blur is 0 at rest and animates up when `data-stuck`. */
+.v2-catalog-blur {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.v2-catalog-blur > span {
+	position: absolute;
+	inset: 0;
+	display: block;
+	-webkit-backdrop-filter: blur(0px);
+	backdrop-filter: blur(0px);
+	transition:
+		-webkit-backdrop-filter 320ms cubic-bezier(0.23, 1, 0.32, 1),
+		backdrop-filter 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.v2-catalog-blur > span[data-stage="1"] {
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
+	mask: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
+}
+.v2-catalog-blur > span[data-stage="2"] {
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+	mask: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+}
+.v2-catalog-blur > span[data-stage="3"] {
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 40%, transparent 80%);
+	mask: linear-gradient(180deg, #000 0%, #000 40%, transparent 80%);
+}
+.v2-catalog-blur > span[data-stage="4"] {
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 20%, transparent 55%);
+	mask: linear-gradient(180deg, #000 0%, #000 20%, transparent 55%);
+}
+
+/* Faint tint behind the tabs for legibility. Transparent at BOTH edges:
+   a dark top edge collided with the header's own fading tint and left a
+   visible dark seam between the two stuck bars. The darkness now sits
+   only in the middle, behind the tab text, and fades out before either
+   edge. */
+.v2-catalog-tint {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		transparent 0%,
+		rgb(0 0 0 / 0.42) 48%,
+		transparent 100%
+	);
+	opacity: 0;
+	transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Stuck — blur ramps in, tint fades in. */
+.v2-catalog-bar[data-stuck="true"] .v2-catalog-blur > span[data-stage="1"] {
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+}
+.v2-catalog-bar[data-stuck="true"] .v2-catalog-blur > span[data-stage="2"] {
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
+.v2-catalog-bar[data-stuck="true"] .v2-catalog-blur > span[data-stage="3"] {
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+.v2-catalog-bar[data-stuck="true"] .v2-catalog-blur > span[data-stage="4"] {
+	-webkit-backdrop-filter: blur(24px);
+	backdrop-filter: blur(24px);
+}
+.v2-catalog-bar[data-stuck="true"] .v2-catalog-tint {
+	opacity: 1;
+}
+
+/* Attach animation — the tabs drop into place the moment the bar sticks.
+   Runs once each time it re-pins. */
+.v2-catalog-bar[data-stuck="true"] .v3-period-tabs {
+	animation: v2-tabs-attach 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes v2-tabs-attach {
+	from {
+		opacity: 0.5;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* The shared period-tabs control is content-width by default. Tier names
+   run longer than the main page's "1 month" labels — stretch to a real
+   width, capped so it doesn't sprawl. */
+.v2-catalog-bar .v3-period-tabs {
+	display: grid;
+	width: 100%;
+	max-width: 460px;
+	margin-inline: auto;
+}
+/* Trim the per-tab side padding so the three tier labels fit at the
+   shared (desktop) font size even on a narrow phone. */
+.v2-catalog-bar .v3-period-tab {
+	padding-inline: 4px;
+}
+
+/* First voucher sits a touch below the switcher bar. */
+.v2-catalog-mobile {
+	padding-top: 6px;
+}
+
+/* === Desktop stacked shelves === */
+.v2-shelf {
+	margin-top: 44px;
+}
+.v2-shelf:first-of-type {
+	margin-top: 0;
+}
+.v2-shelf-head {
+	margin-bottom: 16px;
+}
+.v2-shelf-title {
+	color: var(--color-fill-1);
+}
+.v2-crunchyroll-logo {
+	display: inline-block;
+	/* The wordmark SVG has generous internal padding and lowercase
+	   letterforms — oversize it so it sits proportionate to "Plus x". */
+	height: 1.1em;
+	width: auto;
+	vertical-align: -0.18em;
+	margin-inline-start: 3px;
+}
+
+.v2-vouchers {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 16px;
+}
+@media (min-width: 600px) {
+	.v2-vouchers {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (min-width: 900px) {
+	.v2-vouchers {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+/* --- the voucher card --- */
+
+@property --v2-voucher-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+
+.v2-voucher {
+	appearance: none;
+	border: 0;
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	cursor: pointer;
+	position: relative;
+	overflow: visible;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	min-height: 224px;
+	padding: 20px 22px;
+	border-radius: 18px;
+	/* Multi-radial glow — three dark spots hold the top half, three Yango
+	   colour radials bleed across the bottom. Mirrors .v3-plan-card so
+	   /v2 cards read as the same family as the main page. */
+	background-color: #0a0a10;
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 49% 30%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 14% 26%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(273 82% 50%) 0px, transparent 85%),
+		radial-gradient(at 41% 94%, hsl(335 100% 74%) 0px, transparent 85%),
+		radial-gradient(at 100% 99%, hsl(299 76% 47%) 0px, transparent 85%);
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+	transition:
+		transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+		box-shadow 280ms cubic-bezier(0.23, 1, 0.32, 1),
+		filter 320ms ease;
+	opacity: 0;
+	transform: translateY(12px);
+	animation: v2-rise 480ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Basic — same recipe, colour radials dialled down so the glow whispers. */
+.v2-voucher[data-tier="BASIC"] {
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 49% 30%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 14% 26%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(273 32% 26%) 0px, transparent 85%),
+		radial-gradient(at 41% 94%, hsl(335 28% 32%) 0px, transparent 85%),
+		radial-gradient(at 100% 99%, hsl(299 32% 28%) 0px, transparent 85%);
+}
+
+/* Crunchyroll — orange/amber/red bleed in tribute to the brand. */
+.v2-voucher[data-tier="CRUNCHYROLL"] {
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 49% 30%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 14% 26%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(20 90% 52%) 0px, transparent 85%),
+		radial-gradient(at 41% 94%, hsl(35 100% 64%) 0px, transparent 85%),
+		radial-gradient(at 100% 99%, hsl(8 88% 56%) 0px, transparent 85%);
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+/* Premium (featured) — animated conic ring + purple halo, same as the
+   main page's featured plan card. */
+.v2-voucher[data-featured="true"] {
+	filter: saturate(1.12);
+	box-shadow: 0 24px 50px -16px rgb(129 25 233 / 0.5);
+}
+.v2-voucher[data-featured="true"]::before {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	border-radius: inherit;
+	padding: 1px;
+	background: conic-gradient(
+		from var(--v2-voucher-angle),
+		rgb(129 25 233 / 0) 0%,
+		rgb(212 27 216 / 0.85) 25%,
+		rgb(255 123 172 / 0.6) 50%,
+		rgb(212 27 216 / 0.85) 75%,
+		rgb(129 25 233 / 0) 100%
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	animation: v2-voucher-ring 8s linear infinite;
+	pointer-events: none;
+}
+@keyframes v2-voucher-ring {
+	to {
+		--v2-voucher-angle: 360deg;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.v2-voucher:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.36);
+		filter: saturate(1.1) brightness(1.04);
+	}
+	.v2-voucher[data-featured="true"]:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 24px 50px -16px rgb(129 25 233 / 0.7);
+		filter: saturate(1.22) brightness(1.05);
+	}
+}
+.v2-voucher:active {
+	transform: scale(0.985);
+}
+
+.v2-voucher-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+}
+.v2-voucher-logo {
+	display: block;
+	height: 15px;
+	width: auto;
+}
+.v2-voucher-tier {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--color-fill-4);
+}
+
+.v2-voucher-mid {
+	margin-top: 22px;
+}
+.v2-voucher-duration {
+	color: var(--color-fill-1);
+}
+
+/* Tier summary, in place of the old faux promo-code line. DS body font
+   (inherited from the card, not mono), weight 500, dimmed like the tier
+   subtitle above the catalog. */
+.v2-voucher-desc {
+	margin-top: 6px;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.4;
+	color: var(--color-fill-subtitle);
+}
+
+.v2-voucher-stub {
+	margin-top: auto;
+	padding-top: 14px;
+	border-top: 1px dashed var(--color-fill-7);
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+}
+.v2-voucher-price {
+	display: flex;
+	align-items: baseline;
+	gap: 5px;
+}
+.v2-voucher-price-cur {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--color-fill-3);
+}
+.v2-voucher-price-amt {
+	font-family: var(--font-display);
+	font-size: 22px;
+	font-weight: 750;
+	line-height: 1;
+	color: var(--color-fill-1);
+}
+.v2-voucher-open {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--color-fill-3);
+	transition: color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+	.v2-voucher:hover .v2-voucher-open {
+		color: #c594ff;
+	}
+}
+
+.v2-catalog-fine {
+	margin-top: 36px;
+	color: var(--color-fill-5);
+}
+
+@keyframes v2-rise {
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* --- detail dialog --- */
+
+.v2-dialog-scrim {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgb(0 0 0 / 0.72);
+	animation: v2-scrim-in 160ms ease-out both;
+}
+.v2-dialog {
+	position: relative;
+	width: 100%;
+	max-width: 420px;
+	padding: 30px 28px 26px;
+	border-radius: 20px;
+	background-color: #0a0a10;
+	background-image:
+		radial-gradient(at 88% 40%, #0a0a10 0px, transparent 85%),
+		radial-gradient(at 0% 64%, hsl(273 70% 44%) 0px, transparent 80%),
+		radial-gradient(at 100% 99%, hsl(299 64% 42%) 0px, transparent 80%);
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.16),
+		0 30px 70px -20px rgb(0 0 0 / 0.8);
+	animation: v2-dialog-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.v2-dialog-close {
+	position: absolute;
+	top: 14px;
+	inset-inline-end: 14px;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	background: var(--color-fill-8);
+	color: var(--color-fill-1);
+	font-size: 13px;
+	line-height: 1;
+	transition: transform 160ms ease-out;
+}
+.v2-dialog-close:active {
+	transform: scale(0.94);
+}
+.v2-dialog-tier {
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--color-fill-4);
+}
+.v2-dialog-duration {
+	font-family: var(--font-display);
+	font-size: 28px;
+	font-weight: 750;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	color: var(--color-fill-1);
+	margin-top: 4px;
+}
+.v2-dialog-price {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin-top: 14px;
+}
+.v2-dialog-price-amt {
+	font-family: var(--font-display);
+	font-size: 22px;
+	font-weight: 750;
+	color: var(--color-fill-1);
+}
+.v2-dialog-price-pm {
+	color: var(--color-fill-4);
+}
+.v2-dialog-benefits {
+	list-style: none;
+	margin: 18px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+}
+.v2-dialog-benefits li {
+	position: relative;
+	padding-inline-start: 22px;
+	color: var(--color-fill-3);
+	font-weight: 500;
+}
+.v2-dialog-benefits li::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0;
+	top: 0.5em;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--color-accent-primary);
+}
+.v2-dialog-cta {
+	margin-top: 24px;
+}
+.v2-dialog-gift {
+	margin-top: 12px;
+	color: var(--color-fill-5);
+}
+
+@keyframes v2-scrim-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes v2-dialog-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.v2-voucher,
+	.v2-voucher[data-featured="true"]::before,
+	.v2-catalog-bar[data-stuck="true"] .v3-period-tabs,
+	.v2-dialog-scrim,
+	.v2-dialog {
+		animation: none;
+		opacity: 1;
+		transform: none;
+	}
+}

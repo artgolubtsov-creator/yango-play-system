@@ -1,0 +1,9 @@
+/* Heavy near-black veil over the poster wall — "сильно затемнить" so
+   the covers read as faint texture, not a busy backdrop. */
+.v2-hero-darken {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: rgb(0 0 0 / 0.48);
+}

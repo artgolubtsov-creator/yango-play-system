@@ -1,0 +1,281 @@
+/* What to watch first — five editor picks, uniform poster aspect.
+   Desktop: 5-column grid. Mobile: scroll-snap row with the same v3-shell
+   gutter so the first poster aligns to the page grid like the Trending
+   Now carousel. */
+
+[data-v3] .v3-top5 .v3-h2 {
+	max-width: 22ch;
+}
+
+.v3-top5-head {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-bottom: 32px;
+}
+
+.v3-top5-sub {
+	color: var(--color-fill-3);
+	font-weight: 500;
+	margin: 0;
+}
+
+@media (min-width: 768px) {
+	.v3-top5-head { margin-bottom: 48px; }
+}
+
+.v3-top5-grid {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	gap: 16px;
+	overflow-x: auto;
+	overflow-y: visible;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+.v3-top5-grid::-webkit-scrollbar { display: none; }
+
+/* Mobile: track bleeds to the window edge instead of stopping at the
+   v3-shell padding. Pull out with negative margin equal to shell
+   padding, then re-add 24px start padding so the first card aligns
+   with the title's grid edge. */
+@media (max-width: 767px) {
+	.v3-shell .v3-top5-grid {
+		margin-inline: -24px;
+		padding-inline-start: 24px;
+		padding-inline-end: 24px;
+		scroll-padding-inline-start: 24px;
+	}
+}
+
+.v3-top5-card {
+	flex: 0 0 58%;
+	min-width: 0;
+	scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+	.v3-top5-card { flex: 0 0 36%; }
+}
+
+@media (min-width: 768px) {
+	.v3-top5-grid {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 16px;
+		overflow: visible;
+		padding-inline-end: 0;
+		scroll-snap-type: none;
+	}
+	.v3-top5-card { flex: none; }
+}
+
+.v3-top5-link {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	color: inherit;
+	text-decoration: none;
+	transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+	width: 100%;
+	/* <button> defaults can introduce min-width and intrinsic sizing —
+	   reset so grid tracks stay equal width. */
+	min-width: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.v3-top5-link:hover { transform: translateY(-4px); }
+	.v3-top5-link:hover .v3-top5-poster {
+		box-shadow:
+			0 24px 48px -16px rgb(0 0 0 / 0.7),
+			0 0 0 1px rgb(255 255 255 / 0.08);
+	}
+}
+
+.v3-top5-poster {
+	display: block;
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	background-size: cover;
+	background-position: center;
+	border-radius: 0;
+	box-shadow: 0 16px 36px -16px rgb(0 0 0 / 0.6);
+	transition: box-shadow 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.v3-top5-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.v3-top5-title {
+	color: var(--color-fill-1);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.v3-top5-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+/* === Reveal-on-view === */
+
+@keyframes v3-top5-rise {
+	from { opacity: 0; transform: translateY(16px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+.v3-top5 .v3-h2,
+.v3-top5-sub,
+.v3-top5-card {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+.v3-top5[data-revealed="true"] .v3-h2 {
+	animation: v3-top5-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.v3-top5[data-revealed="true"] .v3-top5-sub {
+	animation: v3-top5-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) 80ms forwards;
+}
+
+.v3-top5[data-revealed="true"] .v3-top5-card {
+	animation: v3-top5-rise 600ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.v3-top5[data-revealed="true"] .v3-top5-card:nth-child(1) { animation-delay: 200ms; }
+.v3-top5[data-revealed="true"] .v3-top5-card:nth-child(2) { animation-delay: 260ms; }
+.v3-top5[data-revealed="true"] .v3-top5-card:nth-child(3) { animation-delay: 320ms; }
+.v3-top5[data-revealed="true"] .v3-top5-card:nth-child(4) { animation-delay: 380ms; }
+.v3-top5[data-revealed="true"] .v3-top5-card:nth-child(5) { animation-delay: 440ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-top5 .v3-h2,
+	.v3-top5-sub,
+	.v3-top5-card {
+		opacity: 1;
+		transform: none;
+		animation: none;
+	}
+	.v3-top5-link { transition: none; }
+}
+
+/* === Detail dialog === */
+
+.v3-top5-link {
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	text-align: start;
+	font: inherit;
+}
+
+.v3-top5-dialog {
+	width: min(640px, calc(100vw - 32px));
+	max-height: calc(100dvh - 64px);
+	/* Force centering — some UA stylesheets pin the dialog to the top
+	   left when custom width/positioning is applied. inset:0+margin:auto
+	   keeps it centered regardless. */
+	inset: 0;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 20px;
+	background: #0a0a10;
+	color: inherit;
+	overflow: hidden;
+	box-shadow: 0 32px 80px -16px rgb(0 0 0 / 0.8);
+}
+
+.v3-top5-dialog::backdrop {
+	background: rgb(0 0 0 / 0.72);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+@keyframes v3-top5-dialog-in {
+	from { opacity: 0; transform: translateY(12px) scale(0.98); }
+	to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.v3-top5-dialog[open] {
+	animation: v3-top5-dialog-in 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.v3-top5-dialog-inner {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100dvh - 64px);
+	overflow-y: auto;
+}
+
+.v3-top5-dialog-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 2;
+}
+
+/* Strong backdrop-blur behind the translucent secondary button so it
+   stays legible against the busy poster art at the top of the dialog. */
+.v3-top5-dialog-close [data-yp-button] {
+	-webkit-backdrop-filter: blur(32px);
+	backdrop-filter: blur(32px);
+}
+
+.v3-top5-dialog-poster {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	background-size: cover;
+	background-position: center 15%;
+	position: relative;
+}
+
+.v3-top5-dialog-poster::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		180deg,
+		transparent 0%,
+		transparent 55%,
+		rgb(10 10 16 / 0.6) 80%,
+		#0a0a10 100%
+	);
+	pointer-events: none;
+}
+
+.v3-top5-dialog-body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 4px 28px 28px;
+}
+
+.v3-top5-dialog-title {
+	color: var(--color-fill-1);
+	margin: 0;
+}
+
+.v3-top5-dialog-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.v3-top5-dialog-desc {
+	color: var(--color-fill-3);
+	margin: 0;
+}
+
+.v3-top5-dialog-cta {
+	margin-top: 8px;
+}

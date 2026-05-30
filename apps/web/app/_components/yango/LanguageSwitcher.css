@@ -1,0 +1,59 @@
+/* LanguageSwitcher — Figma 1:4055. Two-way pill. */
+
+[data-yp-lang-switch] {
+	display: inline-flex;
+	align-items: center;
+	background: rgb(255 255 255 / 0.1);
+	border-radius: 9999px;
+}
+
+[data-yp-lang-switch] > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 0;
+	background: transparent;
+	color: #fff;
+	cursor: pointer;
+	font-family: var(--font-sans);
+	font-weight: 700;
+	border-radius: 9999px;
+	white-space: nowrap;
+	transition:
+		background 0.2s ease,
+		color 0.2s ease;
+}
+
+[data-yp-lang-switch] > button[data-active] {
+	background: #fff;
+	color: #000;
+}
+
+[data-yp-lang-switch][data-size="desktop"] {
+	height: 32px;
+	gap: 4px;
+	padding: 4px;
+}
+[data-yp-lang-switch][data-size="desktop"] > button {
+	height: 100%;
+	padding-inline: 8px;
+	font-size: 13px;
+	line-height: 16px;
+}
+
+[data-yp-lang-switch][data-size="touch"] {
+	height: 24px;
+	gap: 4px;
+	padding: 4px;
+}
+[data-yp-lang-switch][data-size="touch"] > button {
+	height: 100%;
+	padding-inline: 8px;
+	font-size: 11px;
+	line-height: 14px;
+}
+
+[data-yp-lang-switch] > button:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 2px;
+}

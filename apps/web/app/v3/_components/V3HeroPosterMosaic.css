@@ -1,0 +1,178 @@
+/* Isometric poster wall — Netflix-style depth.
+   A flex grid of touching posters, tilted in 3D so the plane recedes from
+   the viewer. Static (no marquee). Sharp poster corners (brand rule). */
+
+.v3-mosaic-stage {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	perspective: 1800px;
+	perspective-origin: 50% 28%;
+}
+
+.v3-mosaic {
+	position: absolute;
+	inset: -28% -22%;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	/* --mouse-x / --mouse-y come from JS rAF loop (range ~-0.5 to 0.5).
+	   Deltas are tiny (±1.5° rotation, ±14px translation) so the parallax
+	   is felt, not seen. Defaults to 0 when JS hasn't kicked in. */
+	transform:
+		rotateX(calc(22deg + var(--mouse-y, 0) * 1.5deg))
+		rotateZ(calc(-14deg + var(--mouse-x, 0) * 1deg))
+		translate3d(
+			calc(var(--mouse-x, 0) * -14px),
+			calc(var(--mouse-y, 0) * -10px),
+			-40px
+		);
+	transform-origin: 50% 50%;
+	transform-style: preserve-3d;
+	filter: brightness(0.92) saturate(0.98) contrast(1.02);
+	will-change: transform;
+}
+
+.v3-mosaic-row {
+	display: flex;
+	gap: 6px;
+	flex-shrink: 0;
+	width: max-content;
+}
+
+/* Per-row horizontal offsets break alignment between rows. Each row also
+   drifts ~40px around its center with a different period so the wall feels
+   alive without ever syncing. Long durations (20-32s) + ease-in-out keep
+   it ambient, not attention-grabbing. Drift starts after tiles have risen. */
+.v3-mosaic-row {
+	animation: var(--drift) 14s var(--ease-in-out-strong, cubic-bezier(0.77, 0, 0.175, 1)) 0.4s infinite alternate both;
+	will-change: transform;
+}
+.v3-mosaic-row[data-row="0"] { --drift: v3-drift-0; animation-duration: 14s; }
+.v3-mosaic-row[data-row="1"] { --drift: v3-drift-1; animation-duration: 16s; }
+.v3-mosaic-row[data-row="2"] { --drift: v3-drift-2; animation-duration: 18s; }
+.v3-mosaic-row[data-row="3"] { --drift: v3-drift-3; animation-duration: 13s; }
+.v3-mosaic-row[data-row="4"] { --drift: v3-drift-4; animation-duration: 15s; }
+.v3-mosaic-row[data-row="5"] { --drift: v3-drift-5; animation-duration: 17s; }
+.v3-mosaic-row[data-row="6"] { --drift: v3-drift-6; animation-duration: 12s; }
+
+/* Static start positions baked into the keyframe so we don't fight
+   transform inheritance. From → To = ~40px slide around row center. */
+@keyframes v3-drift-0 { from { transform: translateX(-100px); } to { transform: translateX(-60px); } }
+@keyframes v3-drift-1 { from { transform: translateX(160px);  } to { transform: translateX(120px); } }
+@keyframes v3-drift-2 { from { transform: translateX(-200px); } to { transform: translateX(-160px); } }
+@keyframes v3-drift-3 { from { transform: translateX(40px);   } to { transform: translateX(80px); } }
+@keyframes v3-drift-4 { from { transform: translateX(-140px); } to { transform: translateX(-100px); } }
+@keyframes v3-drift-5 { from { transform: translateX(120px);  } to { transform: translateX(80px); } }
+@keyframes v3-drift-6 { from { transform: translateX(-70px);  } to { transform: translateX(-30px); } }
+
+.v3-mosaic-tile {
+	display: block;
+	flex: 0 0 auto;
+	width: clamp(180px, 16vw, 240px);
+	aspect-ratio: 2 / 3;
+	background-size: cover;
+	background-position: center;
+	border-radius: 0;
+	box-shadow:
+		0 14px 28px -10px rgb(0 0 0 / 0.65),
+		inset 0 0 0 1px rgb(255 255 255 / 0.03);
+	opacity: 0;
+	animation: v3-mosaic-rise 0.8s var(--ease-out-strong) forwards;
+}
+
+@keyframes v3-mosaic-rise {
+	to { opacity: 1; }
+}
+
+.v3-mosaic-row[data-row="0"] .v3-mosaic-tile { animation-delay: 0ms;   }
+.v3-mosaic-row[data-row="1"] .v3-mosaic-tile { animation-delay: 50ms;  }
+.v3-mosaic-row[data-row="2"] .v3-mosaic-tile { animation-delay: 100ms; }
+.v3-mosaic-row[data-row="3"] .v3-mosaic-tile { animation-delay: 150ms; }
+.v3-mosaic-row[data-row="4"] .v3-mosaic-tile { animation-delay: 200ms; }
+.v3-mosaic-row[data-row="5"] .v3-mosaic-tile { animation-delay: 250ms; }
+.v3-mosaic-row[data-row="6"] .v3-mosaic-tile { animation-delay: 300ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-mosaic-tile { animation: none; opacity: 1; }
+	.v3-mosaic-row { animation: none; }
+	.v3-mosaic-row[data-row="0"] { transform: translateX(-80px);  }
+	.v3-mosaic-row[data-row="1"] { transform: translateX(140px);  }
+	.v3-mosaic-row[data-row="2"] { transform: translateX(-180px); }
+	.v3-mosaic-row[data-row="3"] { transform: translateX(60px);   }
+	.v3-mosaic-row[data-row="4"] { transform: translateX(-120px); }
+	.v3-mosaic-row[data-row="5"] { transform: translateX(100px);  }
+	.v3-mosaic-row[data-row="6"] { transform: translateX(-50px);  }
+}
+
+/* Veil — heavy center pool over the wall so headline reads.
+   Bottom 12% picks up Yango Deep Purple (#310061) for a brand-aware
+   transition into the next section instead of flat black. */
+.v3-mosaic-veil {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(
+			ellipse 60% 56% at 50% 48%,
+			rgb(0 0 0 / 0.82) 0%,
+			rgb(0 0 0 / 0.7) 35%,
+			rgb(0 0 0 / 0.38) 70%,
+			rgb(0 0 0 / 0.18) 100%
+		),
+		linear-gradient(
+			180deg,
+			rgb(0 0 0 / 0.72) 0%,
+			rgb(0 0 0 / 0.1) 14%,
+			rgb(0 0 0 / 0.1) 68%,
+			rgb(0 0 0 / 0.7) 88%,
+			rgb(0 0 0 / 1) 100%
+		);
+}
+
+@media (max-width: 767px) {
+	.v3-mosaic-stage { perspective: 1200px; }
+	.v3-mosaic {
+		inset: -25% -15%;
+		transform: rotateX(16deg) rotateZ(-10deg);
+		gap: 2px;
+	}
+	.v3-mosaic-row { gap: 2px; }
+	.v3-mosaic-tile {
+		width: clamp(130px, 34vw, 180px);
+		box-shadow: 0 10px 20px -8px rgb(0 0 0 / 0.6);
+	}
+
+	/* Mobile-scoped drift — same alternating, looping motion as desktop
+	   but with smaller offsets so rows don't expose column-edge holes on
+	   a narrow viewport. */
+	.v3-mosaic-row[data-row="0"] { --drift: v3-drift-mob-0; }
+	.v3-mosaic-row[data-row="1"] { --drift: v3-drift-mob-1; }
+	.v3-mosaic-row[data-row="2"] { --drift: v3-drift-mob-2; }
+	.v3-mosaic-row[data-row="3"] { --drift: v3-drift-mob-3; }
+	.v3-mosaic-row[data-row="4"] { --drift: v3-drift-mob-4; }
+	.v3-mosaic-row[data-row="5"] { --drift: v3-drift-mob-5; }
+	.v3-mosaic-row[data-row="6"] { --drift: v3-drift-mob-6; }
+
+	.v3-mosaic-veil {
+		background: linear-gradient(
+			180deg,
+			rgb(0 0 0 / 0) 0%,
+			rgb(0 0 0 / 0.3) 30%,
+			rgb(0 0 0 / 0.75) 55%,
+			rgb(0 0 0 / 0.95) 75%,
+			rgb(0 0 0 / 1) 100%
+		);
+	}
+}
+
+/* Mobile drift keyframes — same alternating pattern as desktop but with
+   tighter centers (±15-20px) so narrow viewports stay covered. */
+@keyframes v3-drift-mob-0 { from { transform: translateX(-50px); } to { transform: translateX(-10px); } }
+@keyframes v3-drift-mob-1 { from { transform: translateX(30px);  } to { transform: translateX(70px);  } }
+@keyframes v3-drift-mob-2 { from { transform: translateX(-90px); } to { transform: translateX(-50px); } }
+@keyframes v3-drift-mob-3 { from { transform: translateX(0);     } to { transform: translateX(40px);  } }
+@keyframes v3-drift-mob-4 { from { transform: translateX(-70px); } to { transform: translateX(-30px); } }
+@keyframes v3-drift-mob-5 { from { transform: translateX(20px);  } to { transform: translateX(60px);  } }
+@keyframes v3-drift-mob-6 { from { transform: translateX(-40px); } to { transform: translateX(0);     } }

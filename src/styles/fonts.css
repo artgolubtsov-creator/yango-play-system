@@ -1,0 +1,78 @@
+/*
+ * Yango Text — official Yango brand sans-serif (Desktop variants).
+ *
+ * Naming caveat from the Figma design system:
+ *   Figma "Bold"     → font-weight 800 → YangoText_XBd.ttf  (NOT _Bd.ttf)
+ *   Figma "Semibold" → font-weight 700 → YangoText_Bd.ttf
+ *   Figma "Medium"   → font-weight 500 → YangoText_Md.ttf
+ *   Figma "Regular"  → font-weight 400 → YangoText_Rg.ttf
+ *   (Black           → font-weight 900 → YangoText_Blk.ttf — reserved, not in spec yet)
+ */
+
+@font-face {
+	font-family: "Yango Text";
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	src: url("../assets/fonts/yango/YangoText_Rg.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Yango Text";
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+	src: url("../assets/fonts/yango/YangoText_Md.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Yango Text";
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+	src: url("../assets/fonts/yango/YangoText_Bd.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Yango Text";
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+	src: url("../assets/fonts/yango/YangoText_XBd.ttf") format("truetype");
+}
+
+@font-face {
+	font-family: "Yango Text";
+	font-weight: 900;
+	font-style: normal;
+	font-display: swap;
+	src: url("../assets/fonts/yango/YangoText_Blk.ttf") format("truetype");
+}
+
+/*
+ * Yango Group Headline — Yango brand display family (variable).
+ *
+ * Two static instances of the VF italic axis ship as separate files:
+ *   ital0.0 = upright VF (weight axis 100..900)
+ *   ital1.0 = italic VF  (weight axis 100..900)
+ *
+ * Figma headline scale uses font-weight 750 (between Bold 700 and Heavy 800),
+ * which maps to PostScript "ExtraBold" — only available on the variable axis.
+ */
+@font-face {
+	font-family: "Yango Group Headline";
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	src: url("../assets/fonts/yango-headline/Yango_Group_Headline-VF-ital0.0.ttf")
+		format("truetype-variations");
+}
+
+@font-face {
+	font-family: "Yango Group Headline";
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+	src: url("../assets/fonts/yango-headline/Yango_Group_Headline-VF-ital1.0.ttf")
+		format("truetype-variations");
+}

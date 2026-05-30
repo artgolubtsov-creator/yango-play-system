@@ -1,0 +1,315 @@
+/* Top-10 carousel — same outer rhythm as every other v3 section.
+   Header sits inside .v3-shell (1240 max, 24/40 padding). The carousel
+   viewport mirrors that shell so the track clips hard at the grid edges
+   (Netflix pattern). Cards use the DS condensed silhouette (poster fills
+   the cover, digit half-overhangs the bottom-left corner) at all sizes,
+   but the digit is small here — a marker, not a billboard. */
+
+[data-v3] .v3-section.v3-hero-carousel {
+	padding-block-start: 64px;
+	padding-block-end: 24px;
+}
+@media (min-width: 768px) {
+	[data-v3] .v3-section.v3-hero-carousel {
+		padding-block-start: 32px;
+		padding-block-end: 88px;
+	}
+}
+
+[data-v3] .v3-hero-carousel .v3-h2 {
+	max-width: 18ch;
+}
+
+/* === Entry animation === */
+
+@keyframes v3-hero-carousel-rise {
+	from { opacity: 0; transform: translateY(16px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Gate animations behind data-revealed so they trigger when the section
+   scrolls into view, not at page load. Default state is hidden. */
+[data-v3] .v3-hero-carousel .v3-h2,
+.v3-top10-card {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+[data-v3] .v3-hero-carousel[data-revealed="true"] .v3-h2 {
+	animation: v3-hero-carousel-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.v3-hero-carousel[data-revealed="true"] .v3-top10-card {
+	animation: v3-hero-carousel-rise 600ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.v3-top10-card:nth-child(1)  { animation-delay: 80ms;  }
+.v3-top10-card:nth-child(2)  { animation-delay: 130ms; }
+.v3-top10-card:nth-child(3)  { animation-delay: 180ms; }
+.v3-top10-card:nth-child(4)  { animation-delay: 230ms; }
+.v3-top10-card:nth-child(5)  { animation-delay: 280ms; }
+.v3-top10-card:nth-child(6)  { animation-delay: 330ms; }
+.v3-top10-card:nth-child(7)  { animation-delay: 380ms; }
+.v3-top10-card:nth-child(8)  { animation-delay: 430ms; }
+.v3-top10-card:nth-child(9)  { animation-delay: 480ms; }
+.v3-top10-card:nth-child(10) { animation-delay: 530ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	[data-v3] .v3-hero-carousel .v3-h2,
+	.v3-top10-card { animation: none; }
+}
+
+.v3-hero-carousel-viewport {
+	position: relative;
+	margin: 16px auto 0;
+	max-width: 1240px;
+	padding-inline: 24px;
+}
+
+@media (min-width: 640px) {
+	.v3-hero-carousel-viewport {
+		margin-top: 20px;
+		padding-inline: 40px;
+	}
+}
+
+/* Soft fade-to-black at both edges so cards dissolve into the gutter
+   instead of cutting on a hard line. Section bg is solid black, so the
+   gradient seamlessly continues into the surrounding gutter. z-index
+   100 sits above the card stacks (91–99 from --yp-rank-z) but below
+   the arrow buttons (200). */
+.v3-hero-carousel-viewport::before,
+.v3-hero-carousel-viewport::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 220px;
+	pointer-events: none;
+	z-index: 100;
+}
+.v3-hero-carousel-viewport::before {
+	inset-inline-start: 0;
+	/* "from inline-start to inline-end" — flips automatically in RTL via
+	   the override below. */
+	background: linear-gradient(
+		90deg,
+		rgb(0 0 0) 0%,
+		rgb(0 0 0 / 0.94) 32%,
+		rgb(0 0 0 / 0.55) 65%,
+		rgb(0 0 0 / 0) 100%
+	);
+	opacity: 0;
+	transition: opacity 200ms ease;
+}
+.v3-hero-carousel-viewport[data-can-prev="true"]::before { opacity: 1; }
+.v3-hero-carousel-viewport::after {
+	inset-inline-end: 0;
+	background: linear-gradient(
+		-90deg,
+		rgb(0 0 0) 0%,
+		rgb(0 0 0 / 0.94) 32%,
+		rgb(0 0 0 / 0.55) 65%,
+		rgb(0 0 0 / 0) 100%
+	);
+	opacity: 1;
+	transition: opacity 200ms ease;
+}
+.v3-hero-carousel-viewport[data-can-next="false"]::after { opacity: 0; }
+
+/* RTL flip — gradient direction is physical; inset-inline-start/end
+   already swap sides, but the linear-gradient angle does not. Reverse
+   the angles so the dark side of each fade still meets the outer edge. */
+[dir="rtl"] .v3-hero-carousel-viewport::before {
+	background: linear-gradient(
+		-90deg,
+		rgb(0 0 0) 0%,
+		rgb(0 0 0 / 0.94) 32%,
+		rgb(0 0 0 / 0.55) 65%,
+		rgb(0 0 0 / 0) 100%
+	);
+}
+[dir="rtl"] .v3-hero-carousel-viewport::after {
+	background: linear-gradient(
+		90deg,
+		rgb(0 0 0) 0%,
+		rgb(0 0 0 / 0.94) 32%,
+		rgb(0 0 0 / 0.55) 65%,
+		rgb(0 0 0 / 0) 100%
+	);
+}
+
+/* Mobile uses the native window edge as the clip — gradient overlay
+   eats too much of the small screen, and the track should bleed out to
+   the right window edge instead of being capped by the v3-shell mirror. */
+@media (max-width: 767px) {
+	.v3-hero-carousel-viewport::before,
+	.v3-hero-carousel-viewport::after { display: none; }
+
+	.v3-hero-carousel-viewport {
+		max-width: none;
+		padding-inline: 0;
+	}
+
+	.v3-hero-carousel-track {
+		padding-inline-start: 24px;
+		padding-inline-end: 16px;
+		scroll-padding-inline-start: 24px;
+		gap: 0;
+	}
+}
+
+.v3-hero-carousel-track {
+	display: flex;
+	gap: 24px;
+	overflow-x: auto;
+	overflow-y: visible;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+	padding-block: 8px;
+}
+.v3-hero-carousel-track::-webkit-scrollbar { display: none; }
+
+.v3-top10-card {
+	--cover-w: 120px;
+	position: relative;
+	flex: 0 0 auto;
+	z-index: var(--yp-rank-z, auto);
+	scroll-snap-align: start;
+	display: flex;
+	flex-direction: column;
+	width: var(--cover-w);
+	/* Padding matches digit overhang so the slot is fully inside the card.
+	   Rank 10 uses wide+stretch (no glyph overflow); ranks 1–9 use
+	   condensed+natural (single glyph fits inside slot). */
+	padding-inline-start: calc(var(--cover-w) * 0.185);
+	box-sizing: content-box;
+}
+
+@media (min-width: 640px) {
+	.v3-top10-card { --cover-w: 140px; }
+}
+
+@media (min-width: 1024px) {
+	.v3-top10-card { --cover-w: 168px; }
+}
+
+.v3-top10-cover-button {
+	display: block;
+	width: var(--cover-w);
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+	.v3-top10-cover-button:hover { transform: translateY(-3px); }
+}
+
+.v3-top10-cover {
+	position: relative;
+	display: block;
+	width: var(--cover-w);
+	aspect-ratio: 148 / 222;
+}
+
+.v3-top10-cover [data-yp-top10-digit] {
+	position: absolute;
+	bottom: 24px;
+	/* Slot aspect tuned so condensed glyphs (natural ~0.5 W/H) sit
+	   proportionally without looking like skinny ribbons. */
+	inset-inline-start: calc(var(--cover-w) * -0.185);
+	width: calc(var(--cover-w) * 0.37);
+	height: 42%;
+	z-index: 4;
+	justify-content: flex-end;
+	overflow: visible;
+}
+
+/* Blur the poster art visible through the 10% see-through gap in the
+   purple glyph fill. Scoped to v3 carousel only — DS Top10Digit elsewhere
+   stays as-is. */
+.v3-top10-cover [data-yp-top10-digit-glyph] {
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+}
+
+.v3-top10-poster {
+	position: absolute;
+	inset: 0;
+	background-size: cover;
+	background-position: center;
+	z-index: 1;
+	border-radius: 0;
+	box-shadow:
+		0 14px 30px -10px rgb(0 0 0 / 0.6),
+		inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+.v3-top10-meta {
+	margin-top: 12px;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.v3-top10-title {
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--color-fill-1);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.v3-top10-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+/* === Arrow controls — positioning wrapper only; button is DS Button. === */
+
+.v3-hero-carousel-arrow {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	/* Cards carry their own stacking contexts (z 91-99 from --yp-rank-z) —
+	   wrapper must clear all of them. */
+	z-index: 200;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 160ms ease;
+}
+
+.v3-hero-carousel-arrow[data-side="prev"] { inset-inline-start: 12px; }
+.v3-hero-carousel-arrow[data-side="next"] { inset-inline-end: 12px; }
+
+@media (hover: hover) and (pointer: fine) {
+	.v3-hero-carousel-viewport:hover .v3-hero-carousel-arrow[data-show="true"] {
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
+.v3-hero-carousel-arrow:focus-within {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+	.v3-hero-carousel-arrow { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-hero-carousel-track { scroll-snap-type: none; }
+	.v3-hero-carousel-arrow { transition: none; }
+}

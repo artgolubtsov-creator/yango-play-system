@@ -1,0 +1,56 @@
+/* Spinner — Figma node 4371:72.
+ *
+ * Conic-gradient produces the angular fade (solid 0→158deg, fade to
+ * transparent by 324deg). Radial mask carves out the inner disk so the
+ * shape reads as a ring. Rotation animation lives in Button.css (yp-spin).
+ *
+ * Trade-off: no rounded line caps (would need SVG with custom angular
+ * gradient). Visual difference is minor at 16-40px and the gradient fade
+ * — which the user explicitly called out — is rendered faithfully.
+ */
+
+[data-yp-spinner] {
+	display: inline-block;
+	vertical-align: middle;
+	border-radius: 50%;
+	background: conic-gradient(
+		from 0deg,
+		var(--yp-spinner-c, currentColor) 0deg,
+		var(--yp-spinner-c, currentColor) 158deg,
+		transparent 324deg,
+		transparent 360deg
+	);
+	-webkit-mask: radial-gradient(
+		circle closest-side,
+		transparent 0,
+		transparent var(--yp-spinner-inner),
+		#000 calc(var(--yp-spinner-inner) + 0.5px),
+		#000 var(--yp-spinner-outer),
+		transparent calc(var(--yp-spinner-outer) + 0.5px)
+	);
+	mask: radial-gradient(
+		circle closest-side,
+		transparent 0,
+		transparent var(--yp-spinner-inner),
+		#000 calc(var(--yp-spinner-inner) + 0.5px),
+		#000 var(--yp-spinner-outer),
+		transparent calc(var(--yp-spinner-outer) + 0.5px)
+	);
+	animation: yp-spin 0.8s linear infinite;
+}
+
+[data-yp-spinner][data-color="accent"] {
+	--yp-spinner-c: var(--color-accent-primary);
+}
+[data-yp-spinner][data-color="white"] {
+	--yp-spinner-c: #fff;
+}
+[data-yp-spinner][data-color="black"] {
+	--yp-spinner-c: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-yp-spinner] {
+		animation-duration: 2s;
+	}
+}

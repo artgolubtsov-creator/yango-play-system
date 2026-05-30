@@ -1,0 +1,92 @@
+/* ToastViewport — top-anchored stack with enter/exit choreography. */
+
+[data-yp-toast-viewport] {
+	position: fixed;
+	z-index: 9999;
+	pointer-events: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 24px;
+}
+
+[data-yp-toast-viewport][data-position="top-center"] {
+	top: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	align-items: center;
+}
+
+[data-yp-toast-viewport][data-position="top-right"] {
+	top: 0;
+	inset-inline-end: 0;
+	align-items: flex-end;
+}
+
+[data-yp-toast-viewport][data-position="bottom-center"] {
+	bottom: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	align-items: center;
+	flex-direction: column-reverse;
+}
+
+/* IMPORTANT: do NOT set `filter` on the slot — it creates a containing
+ * block that blocks the toast's own `backdrop-filter: blur(35px)` from
+ * sampling the page behind it. We get away with transform + opacity only;
+ * the toast's frosted-glass effect stays intact. */
+[data-yp-toast-slot] {
+	pointer-events: auto;
+	transform: translate3d(0, 0, 0);
+	opacity: 1;
+	transition:
+		transform 280ms cubic-bezier(0.23, 1, 0.32, 1),
+		opacity 220ms ease-out;
+}
+
+/* Entry: drop in from above with subtle scale.
+ * @starting-style applies at mount, then transitions to the rules above.
+ * Bottom-anchored stacks invert the direction. */
+[data-yp-toast-slot][data-state="entering"] {
+	@starting-style {
+		opacity: 0;
+		transform: translate3d(0, -16px, 0) scale(0.96);
+	}
+}
+
+[data-yp-toast-viewport][data-position="bottom-center"]
+	[data-yp-toast-slot][data-state="entering"] {
+	@starting-style {
+		opacity: 0;
+		transform: translate3d(0, 16px, 0) scale(0.96);
+	}
+}
+
+/* Exit: lift up + fade. */
+[data-yp-toast-slot][data-state="leaving"] {
+	opacity: 0;
+	transform: translate3d(0, -12px, 0) scale(0.96);
+	transition:
+		transform 220ms ease-out,
+		opacity 200ms ease-out;
+}
+
+[data-yp-toast-viewport][data-position="bottom-center"]
+	[data-yp-toast-slot][data-state="leaving"] {
+	transform: translate3d(0, 12px, 0) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-yp-toast-slot] {
+		transition-duration: 0ms;
+	}
+	[data-yp-toast-slot][data-state="entering"] {
+		@starting-style {
+			opacity: 0;
+			transform: none;
+		}
+	}
+	[data-yp-toast-slot][data-state="leaving"] {
+		transform: none;
+	}
+}

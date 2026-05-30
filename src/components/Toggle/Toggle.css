@@ -1,0 +1,140 @@
+/* Toggle / switch — Figma node 6309:3553. */
+
+[data-yp-toggle] {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	cursor: pointer;
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 20px;
+	color: var(--color-fill-1);
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+[data-yp-toggle][data-disabled] {
+	cursor: not-allowed;
+	opacity: 0.4;
+}
+
+[data-yp-toggle] > input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+[data-yp-toggle-track] {
+	position: relative;
+	display: inline-block;
+	flex-shrink: 0;
+	border-radius: 9999px;
+	background: var(--color-fill-7);
+	transition: background 0.2s ease;
+}
+
+[data-yp-toggle][data-size="medium"] [data-yp-toggle-track] {
+	width: 56px;
+	height: 32px;
+}
+[data-yp-toggle][data-size="small"] [data-yp-toggle-track] {
+	width: 46px;
+	height: 28px;
+}
+
+[data-yp-toggle-knob] {
+	position: absolute;
+	top: 2px;
+	inset-inline-start: 2px;
+	border-radius: 9999px;
+	background: #fff;
+	transition: transform 0.2s ease;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+
+[data-yp-toggle][data-size="medium"] [data-yp-toggle-knob] {
+	width: 28px;
+	height: 28px;
+}
+[data-yp-toggle][data-size="small"] [data-yp-toggle-knob] {
+	width: 24px;
+	height: 24px;
+}
+
+[data-yp-toggle] > input:checked ~ [data-yp-toggle-track] {
+	background: var(--color-accent-primary);
+}
+[data-yp-toggle][data-size="medium"]
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob] {
+	transform: translateX(24px);
+}
+[data-yp-toggle][data-size="small"]
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob] {
+	transform: translateX(18px);
+}
+
+/* RTL: invert the translateX so the knob travels start→end along writing direction. */
+[dir="rtl"]
+	[data-yp-toggle][data-size="medium"]
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob],
+[data-yp-toggle][data-size="medium"][dir="rtl"]
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob] {
+	transform: translateX(-24px);
+}
+[dir="rtl"]
+	[data-yp-toggle][data-size="small"]
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob],
+[data-yp-toggle][data-size="small"][dir="rtl"]
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob] {
+	transform: translateX(-18px);
+}
+
+[data-yp-toggle] > input:focus-visible ~ [data-yp-toggle-track] {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 2px;
+}
+
+[data-yp-toggle]:not([data-disabled]):active [data-yp-toggle-knob] {
+	transform: scale(0.95) translateX(0);
+	transition-duration: 0.1s;
+}
+[data-yp-toggle]:not([data-disabled]):active
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob] {
+	transform: scale(0.95) translateX(24px);
+}
+[data-yp-toggle][data-size="small"]:not([data-disabled]):active
+	> input:checked
+	~ [data-yp-toggle-track]
+	[data-yp-toggle-knob] {
+	transform: scale(0.95) translateX(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-yp-toggle-knob],
+	[data-yp-toggle-track] {
+		transition: background 0.15s ease;
+	}
+	[data-yp-toggle]:active [data-yp-toggle-knob] {
+		transform: none !important;
+	}
+}

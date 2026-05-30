@@ -1,0 +1,123 @@
+/* Toast — Figma 10:9130. Pill notification, max-width 280, height 56. */
+
+[data-yp-toast] {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	height: 56px;
+	max-width: 280px;
+	border-radius: 72px;
+	background: var(--color-fill-9);
+	border: 0.66px solid var(--color-fill-9);
+	color: var(--color-fill-1);
+	font-family: var(--font-sans);
+	font-size: 13px;
+	line-height: 16px;
+	font-weight: 500;
+	overflow: hidden;
+	-webkit-backdrop-filter: blur(35px);
+	backdrop-filter: blur(35px);
+}
+
+[data-yp-toast-message] {
+	flex: 1 0 0;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	text-overflow: ellipsis;
+	color: inherit;
+}
+
+[data-yp-toast-leading] {
+	display: inline-flex;
+	flex-shrink: 0;
+	width: 24px;
+	height: 24px;
+	color: var(--color-fill-1);
+}
+
+/* Trailing action button is the shared `<Button type="secondary" size={32}
+ * iconOnly>` from the design system — see Button.tsx / Button.css for its
+ * box, hover/active and focus styles. We only need the layout marker here. */
+
+[data-yp-toast-action] {
+	flex-shrink: 0;
+}
+
+/* === Cover thumbnail (helper="cover") — 32×32 album art tilted 6° === */
+
+[data-yp-toast-cover] {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+}
+
+[data-yp-toast-cover] > img {
+	display: block;
+	width: 32px;
+	height: 32px;
+	object-fit: cover;
+	border-radius: 4px;
+	border: 0.66px solid var(--color-fill-9);
+	box-shadow: 0 1px 6px rgb(0 0 0 / 0.2);
+	transform: rotate(6deg);
+}
+
+/* === Yasmina avatar (helper="yasmina") — 83×83 absolute, overlaps edge === */
+
+[data-yp-toast-yasmina] {
+	position: absolute;
+	top: -0.66px;
+	inset-inline-start: -0.66px;
+	width: 83px;
+	height: 83px;
+	object-fit: cover;
+	pointer-events: none;
+}
+
+/* === Padding per (helper × button) variant — Figma exact values === */
+
+[data-yp-toast][data-helper="none"][data-button="off"] {
+	padding-inline: 24px;
+}
+
+[data-yp-toast][data-helper="none"][data-button="on"] {
+	padding-inline-start: 24px;
+	padding-inline-end: 12px;
+}
+
+[data-yp-toast][data-helper="icon"][data-button="off"] {
+	padding-inline-start: 16px;
+	padding-inline-end: 24px;
+}
+
+[data-yp-toast][data-helper="icon"][data-button="on"] {
+	padding-inline-start: 16px;
+	padding-inline-end: 12px;
+}
+
+[data-yp-toast][data-helper="cover"][data-button="on"] {
+	padding-inline-start: 14px;
+	padding-inline-end: 12px;
+	width: 270px;
+}
+
+[data-yp-toast][data-helper="yasmina"][data-button="on"] {
+	padding-inline-start: 83px;
+	padding-inline-end: 12px;
+	justify-content: center;
+}
+
+/* RTL mirror: yasmina avatar flips horizontally so the character faces inward. */
+[dir="rtl"] [data-yp-toast-yasmina],
+[data-yp-toast][dir="rtl"] [data-yp-toast-yasmina] {
+	transform: scaleX(-1);
+}

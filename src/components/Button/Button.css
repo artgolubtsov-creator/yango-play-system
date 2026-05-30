@@ -1,0 +1,150 @@
+/*
+ * Button styles. Uses [data-type] selectors so the React component only needs
+ * to set the attribute — no Tailwind class arithmetic per type. Sizing /
+ * spacing / typography lives on the inline style for pixel-exact Figma parity
+ * (see SIZE_SPEC in Button.tsx).
+ */
+
+@keyframes yp-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+[data-yp-button] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 0;
+	margin: 0;
+	border-radius: 9999px;
+	font-family: var(--font-sans);
+	font-weight: 700;
+	letter-spacing: 0;
+	white-space: nowrap;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	position: relative;
+	isolation: isolate;
+	transition:
+		transform 0.2s ease,
+		background 0.2s ease,
+		color 0.2s ease,
+		opacity 0.2s ease;
+	will-change: transform;
+}
+
+[data-yp-button] [data-yp-button-label] {
+	min-width: 0;
+}
+
+/* Type-specific surfaces — values pulled from Figma node 4373:224.
+ * Note: accent + plus use FIXED brand gradients independent of theme, so their
+ * labels are hard-coded white. (Figma binds them to Fill/Inverted which would
+ * resolve to black in light theme — bad contrast on purple.) */
+[data-yp-button][data-type="accent"],
+[data-yp-button][data-type="plus"] {
+	color: #fff;
+}
+
+[data-yp-button][data-type="accent"] {
+	background: var(--gradient-accent);
+}
+
+[data-yp-button][data-type="primary"] {
+	background: var(--color-button-extra-3);
+	color: var(--color-button-inverted);
+}
+
+[data-yp-button][data-type="secondary"] {
+	background: var(--color-button-primary);
+	color: var(--color-fill-1);
+}
+
+[data-yp-button][data-type="ghost"] {
+	background: transparent;
+	color: var(--color-fill-1);
+}
+
+[data-yp-button][data-type="ghost-secondary"] {
+	background: transparent;
+	color: var(--color-fill-5);
+}
+
+[data-yp-button][data-type="plus"] {
+	background: var(--gradient-plus);
+}
+
+/* Hover behavior. Figma spec: scale 1.05, 0.2s ease.
+   Accent swaps gradient. All other types overlay 8% black. */
+@media (hover: hover) {
+	[data-yp-button]:hover:not(:disabled):not([data-loading]) {
+		transform: scale(1.05);
+	}
+	[data-yp-button][data-type="accent"]:hover:not(:disabled):not(
+			[data-loading]
+		) {
+		background: var(--gradient-accent-hover);
+	}
+	[data-yp-button][data-type="primary"]:hover:not(:disabled):not(
+			[data-loading]
+		),
+	[data-yp-button][data-type="secondary"]:hover:not(:disabled):not(
+			[data-loading]
+		),
+	[data-yp-button][data-type="ghost"]:hover:not(:disabled):not([data-loading]),
+	[data-yp-button][data-type="ghost-secondary"]:hover:not(:disabled):not(
+			[data-loading]
+		),
+	[data-yp-button][data-type="plus"]:hover:not(:disabled):not([data-loading]) {
+		background-image: linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.08));
+	}
+	/* Plus + Accent already have a background-image gradient; layer overlay above it. */
+	[data-yp-button][data-type="plus"]:hover:not(:disabled):not([data-loading]) {
+		background:
+			linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.08)),
+			var(--gradient-plus);
+	}
+	[data-yp-button][data-type="ghost"]:hover:not(:disabled):not([data-loading]),
+	[data-yp-button][data-type="ghost-secondary"]:hover:not(:disabled):not(
+			[data-loading]
+		) {
+		background: var(--color-fill-9);
+	}
+}
+
+/* Press feedback (Emil's rule): subtle scale-down on active. */
+[data-yp-button]:active:not(:disabled):not([data-loading]) {
+	transform: scale(0.97);
+	transition-duration: 0.1s;
+}
+
+/* Focus-visible — keyboard outline only, never on mouse click. */
+[data-yp-button]:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 2px;
+}
+
+/* Disabled — Figma uses a single Disabled state at Size=24. We dim & block. */
+[data-yp-button]:disabled {
+	cursor: not-allowed;
+	opacity: 0.4;
+}
+
+[data-yp-button][data-loading] {
+	cursor: progress;
+}
+
+/* Respect user motion preference. */
+@media (prefers-reduced-motion: reduce) {
+	[data-yp-button] {
+		transition:
+			background 0.15s ease,
+			color 0.15s ease;
+	}
+	[data-yp-button]:hover:not(:disabled):not([data-loading]),
+	[data-yp-button]:active:not(:disabled):not([data-loading]) {
+		transform: none;
+	}
+}

@@ -1,0 +1,56 @@
+/* Top10Digit — Figma 3:5137 (glyph set) + 4:5248 (purple gradient ref). */
+
+[data-yp-top10-digit] {
+	flex-shrink: 0;
+}
+
+[data-yp-top10-digit-glyph] {
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	/* mask-image is set inline (per-glyph URL). */
+}
+
+/* === Tones === */
+
+/* Chrome: 1:1 with Figma 2:3789 (top-10 carousel). Polished metal — bright
+ * white highlights catch the upper-left, deep graphite shadows roll into
+ * the lower-right. Five stops keep the foil feel without banding. */
+[data-yp-top10-digit][data-tone="chrome"] [data-yp-top10-digit-glyph] {
+	background-image: linear-gradient(
+		135deg,
+		#f3f3f5 0%,
+		#c7c7cc 22%,
+		#7c7c82 50%,
+		#3a3a3f 78%,
+		#1c1c1f 100%
+	);
+}
+
+/* Purple: 1:1 with Figma 4:5248 (the “30” reference). Two stacked fills:
+ *   1. Solid body  — #550099 @ 90% opacity (sits on top of the page bg)
+ *   2. Radial glow — #f484f4 anchored bottom-center, fading to transparent
+ *      at ~50% (matches Figma stops: 100% / 30% / 0% on the same hex)
+ * `background-image` paints the glow above the body color from
+ * `background-color` — so order in the cascade is body → glow.
+ */
+[data-yp-top10-digit][data-tone="purple"] [data-yp-top10-digit-glyph] {
+	background-color: rgb(85 0 153 / 0.9);
+	background-image: radial-gradient(
+		ellipse 70% 60% at 50% 110%,
+		rgb(244 132 244 / 1) 0%,
+		rgb(244 132 244 / 0.3) 50%,
+		rgb(244 132 244 / 0) 100%
+	);
+}
+
+[data-yp-top10-digit][data-tone="white"] [data-yp-top10-digit-glyph] {
+	background: #fff;
+}
+
+[data-yp-top10-digit][data-tone="ghost"] [data-yp-top10-digit-glyph] {
+	background: rgb(255 255 255 / 0.15);
+}

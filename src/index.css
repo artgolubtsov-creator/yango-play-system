@@ -1,0 +1,355 @@
+@import "tailwindcss";
+@import "./styles/fonts.css";
+@import "./styles/_colors.generated.css";
+@import "./components/Avatar/Avatar.css";
+@import "./components/Badge/Badge.css";
+@import "./components/Button/Button.css";
+@import "./components/Carousel/Carousel.css";
+@import "./components/Carousel/cards/cards.css";
+@import "./components/Footer/Footer.css";
+@import "./components/Navigation/Navigation.css";
+@import "./components/Popup/Popup.css";
+@import "./components/SegmentedControl/SegmentedControl.css";
+@import "./components/Spinner/Spinner.css";
+@import "./components/Tabs/Tabs.css";
+@import "./components/Toggle/Toggle.css";
+@import "./components/Top10Digit/Top10Digit.css";
+
+/*
+ * Yango Play design tokens.
+ * Sourced 1:1 from Figma file "🦄 Платформа / Веб" (node 4235:130 — наборный текст).
+ * Keep names in sync with Figma so designers can reference them directly.
+ */
+@theme {
+	--font-sans: "Yango Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--font-display: "Yango Group Headline", "Yango Text", system-ui, -apple-system, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+	/*
+	 * Brand gradients (theme-independent — fixed brand colours).
+	 * --gradient-accent / -hover from Figma dev spec at node 6272:4325.
+	 * --gradient-plus is the 9-stop subscription gradient at node 6272:4267.
+	 * Plus and non-accent buttons get hover via an 8% black overlay layered
+	 * on top, see :hover rule for the .yp-button-overlay element.
+	 */
+	--gradient-accent: linear-gradient(135deg, #a332ff 54%, #d633ff 100%);
+	--gradient-accent-hover: linear-gradient(135deg, #8a36e2 54%, #b53de3 100%);
+	--gradient-plus: linear-gradient(
+		90deg,
+		#9c38ff 0%,
+		#9c38ff 38.3%,
+		#a832f7 53.77%,
+		#b72aec 66.4%,
+		#c537d6 74.07%,
+		#d445bf 80.63%,
+		#e656a2 86.76%,
+		#ef7487 92.95%,
+		#ffa858 100%
+	);
+
+	/* === Typography === */
+
+	/* Promo — only Bold variant exists in Figma */
+	--text-promo-1-bold: 62px;
+	--text-promo-1-bold--line-height: 72px;
+	--text-promo-1-bold--letter-spacing: -1.24px;
+	--text-promo-1-bold--font-weight: 800;
+
+	--text-promo-2-bold: 48px;
+	--text-promo-2-bold--line-height: 54px;
+	--text-promo-2-bold--letter-spacing: -0.96px;
+	--text-promo-2-bold--font-weight: 800;
+
+	--text-promo-3-bold: 40px;
+	--text-promo-3-bold--line-height: 48px;
+	--text-promo-3-bold--letter-spacing: -0.4px;
+	--text-promo-3-bold--font-weight: 800;
+
+	/* Title 1 — 36/42, ls -0.36 */
+	--text-title-1-bold: 36px;
+	--text-title-1-bold--line-height: 42px;
+	--text-title-1-bold--letter-spacing: -0.36px;
+	--text-title-1-bold--font-weight: 800;
+
+	--text-title-1-semibold: 36px;
+	--text-title-1-semibold--line-height: 42px;
+	--text-title-1-semibold--letter-spacing: -0.36px;
+	--text-title-1-semibold--font-weight: 700;
+
+	--text-title-1-medium: 36px;
+	--text-title-1-medium--line-height: 42px;
+	--text-title-1-medium--letter-spacing: -0.36px;
+	--text-title-1-medium--font-weight: 500;
+
+	/* Title 2 — 32/40 */
+	--text-title-2-bold: 32px;
+	--text-title-2-bold--line-height: 40px;
+	--text-title-2-bold--font-weight: 800;
+
+	--text-title-2-semibold: 32px;
+	--text-title-2-semibold--line-height: 40px;
+	--text-title-2-semibold--font-weight: 700;
+
+	--text-title-2-medium: 32px;
+	--text-title-2-medium--line-height: 40px;
+	--text-title-2-medium--font-weight: 500;
+
+	/* Title 3 — 28/32 */
+	--text-title-3-bold: 28px;
+	--text-title-3-bold--line-height: 32px;
+	--text-title-3-bold--font-weight: 800;
+
+	--text-title-3-semibold: 28px;
+	--text-title-3-semibold--line-height: 32px;
+	--text-title-3-semibold--font-weight: 700;
+
+	--text-title-3-medium: 28px;
+	--text-title-3-medium--line-height: 32px;
+	--text-title-3-medium--font-weight: 500;
+
+	/* Title 4 — 24/32 (only group with Regular at this scale) */
+	--text-title-4-bold: 24px;
+	--text-title-4-bold--line-height: 32px;
+	--text-title-4-bold--font-weight: 800;
+
+	--text-title-4-semibold: 24px;
+	--text-title-4-semibold--line-height: 32px;
+	--text-title-4-semibold--font-weight: 700;
+
+	--text-title-4-medium: 24px;
+	--text-title-4-medium--line-height: 32px;
+	--text-title-4-medium--font-weight: 500;
+
+	--text-title-4-regular: 24px;
+	--text-title-4-regular--line-height: 32px;
+	--text-title-4-regular--font-weight: 400;
+
+	/* Headline 1 — 22/32 */
+	--text-headline-1-bold: 22px;
+	--text-headline-1-bold--line-height: 32px;
+	--text-headline-1-bold--font-weight: 800;
+
+	--text-headline-1-semibold: 22px;
+	--text-headline-1-semibold--line-height: 32px;
+	--text-headline-1-semibold--font-weight: 700;
+
+	--text-headline-1-medium: 22px;
+	--text-headline-1-medium--line-height: 32px;
+	--text-headline-1-medium--font-weight: 500;
+
+	--text-headline-1-regular: 22px;
+	--text-headline-1-regular--line-height: 32px;
+	--text-headline-1-regular--font-weight: 400;
+
+	/* Lead 1 — 20/24 */
+	--text-lead-1-bold: 20px;
+	--text-lead-1-bold--line-height: 24px;
+	--text-lead-1-bold--font-weight: 800;
+
+	--text-lead-1-semibold: 20px;
+	--text-lead-1-semibold--line-height: 24px;
+	--text-lead-1-semibold--font-weight: 700;
+
+	--text-lead-1-medium: 20px;
+	--text-lead-1-medium--line-height: 24px;
+	--text-lead-1-medium--font-weight: 500;
+
+	--text-lead-1-regular: 20px;
+	--text-lead-1-regular--line-height: 24px;
+	--text-lead-1-regular--font-weight: 400;
+
+	/* Lead 2 — 18/22 */
+	--text-lead-2-bold: 18px;
+	--text-lead-2-bold--line-height: 22px;
+	--text-lead-2-bold--font-weight: 800;
+
+	--text-lead-2-semibold: 18px;
+	--text-lead-2-semibold--line-height: 22px;
+	--text-lead-2-semibold--font-weight: 700;
+
+	--text-lead-2-medium: 18px;
+	--text-lead-2-medium--line-height: 22px;
+	--text-lead-2-medium--font-weight: 500;
+
+	--text-lead-2-regular: 18px;
+	--text-lead-2-regular--line-height: 22px;
+	--text-lead-2-regular--font-weight: 400;
+
+	/* Lead 3 — 16/20 */
+	--text-lead-3-bold: 16px;
+	--text-lead-3-bold--line-height: 20px;
+	--text-lead-3-bold--font-weight: 800;
+
+	--text-lead-3-semibold: 16px;
+	--text-lead-3-semibold--line-height: 20px;
+	--text-lead-3-semibold--font-weight: 700;
+
+	--text-lead-3-medium: 16px;
+	--text-lead-3-medium--line-height: 20px;
+	--text-lead-3-medium--font-weight: 500;
+
+	--text-lead-3-regular: 16px;
+	--text-lead-3-regular--line-height: 20px;
+	--text-lead-3-regular--font-weight: 400;
+
+	/* Body 1 — 18/28 (no bold/semibold) */
+	--text-body-1-medium: 18px;
+	--text-body-1-medium--line-height: 28px;
+	--text-body-1-medium--font-weight: 500;
+
+	--text-body-1-regular: 18px;
+	--text-body-1-regular--line-height: 28px;
+	--text-body-1-regular--font-weight: 400;
+
+	/* Body 2 — 15/18 */
+	--text-body-2-semibold: 15px;
+	--text-body-2-semibold--line-height: 18px;
+	--text-body-2-semibold--font-weight: 700;
+
+	--text-body-2-medium: 15px;
+	--text-body-2-medium--line-height: 18px;
+	--text-body-2-medium--font-weight: 500;
+
+	--text-body-2-regular: 15px;
+	--text-body-2-regular--line-height: 18px;
+	--text-body-2-regular--font-weight: 400;
+
+	/* Body 3 — 13/18 */
+	--text-body-3-medium: 13px;
+	--text-body-3-medium--line-height: 18px;
+	--text-body-3-medium--font-weight: 500;
+
+	--text-body-3-regular: 13px;
+	--text-body-3-regular--line-height: 18px;
+	--text-body-3-regular--font-weight: 400;
+
+	/* Caption 1 — 15/20 */
+	/* NOTE: Figma source has Caption 1 Semibold set to "YS Text" (legacy YS family).
+	   Normalized here to Yango Text — flag to designer if intentional. */
+	--text-caption-1-semibold: 15px;
+	--text-caption-1-semibold--line-height: 20px;
+	--text-caption-1-semibold--font-weight: 700;
+
+	--text-caption-1-medium: 15px;
+	--text-caption-1-medium--line-height: 20px;
+	--text-caption-1-medium--font-weight: 500;
+
+	--text-caption-1-regular: 15px;
+	--text-caption-1-regular--line-height: 20px;
+	--text-caption-1-regular--font-weight: 400;
+
+	/* Caption 2 — 13/16 */
+	--text-caption-2-semibold: 13px;
+	--text-caption-2-semibold--line-height: 16px;
+	--text-caption-2-semibold--font-weight: 700;
+
+	--text-caption-2-medium: 13px;
+	--text-caption-2-medium--line-height: 16px;
+	--text-caption-2-medium--font-weight: 500;
+
+	--text-caption-2-regular: 13px;
+	--text-caption-2-regular--line-height: 16px;
+	--text-caption-2-regular--font-weight: 400;
+
+	/* Caption 3 — 11/14 */
+	--text-caption-3-semibold: 11px;
+	--text-caption-3-semibold--line-height: 14px;
+	--text-caption-3-semibold--font-weight: 700;
+
+	--text-caption-3-medium: 11px;
+	--text-caption-3-medium--line-height: 14px;
+	--text-caption-3-medium--font-weight: 500;
+
+	--text-caption-3-regular: 11px;
+	--text-caption-3-regular--line-height: 14px;
+	--text-caption-3-regular--font-weight: 400;
+}
+
+html,
+body,
+#root {
+	min-height: 100vh;
+	background: var(--color-surface-1);
+	color: var(--color-fill-1);
+	font-family: var(--font-sans);
+	font-feature-settings: "ss01", "cv01";
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	color-scheme: light dark;
+}
+
+/*
+ * Display tokens (Yango Group Headline). Bundled as @utility so each class
+ * applies font-family + size + line-height + letter-spacing + weight in one go.
+ * Figma source: file b8maDlvYFFs2vagJxwxc4A · node 160:454 (Mobile Library / Headline).
+ *
+ * Arabic rendering uses the same metrics with line-height ×1.12 — apply via
+ * lang="ar" / dir="rtl" attribute on the element or a parent.
+ */
+@utility text-display-xxxl {
+	font-family: var(--font-display);
+	font-size: 56px;
+	line-height: 56px;
+	letter-spacing: 0;
+	font-weight: 750;
+}
+
+@utility text-display-xxl {
+	font-family: var(--font-display);
+	font-size: 48px;
+	line-height: 48px;
+	letter-spacing: 0;
+	font-weight: 750;
+}
+
+@utility text-display-xl {
+	font-family: var(--font-display);
+	font-size: 40px;
+	line-height: 40px;
+	letter-spacing: 0;
+	font-weight: 750;
+}
+
+@utility text-display-l {
+	font-family: var(--font-display);
+	font-size: 32px;
+	line-height: 32px;
+	letter-spacing: 0;
+	font-weight: 750;
+}
+
+@utility text-display-m {
+	font-family: var(--font-display);
+	font-size: 28px;
+	line-height: 28px;
+	letter-spacing: 0;
+	font-weight: 750;
+}
+
+@utility text-display-s {
+	font-family: var(--font-display);
+	font-size: 24px;
+	line-height: 24px;
+	letter-spacing: 0.36px;
+	font-weight: 750;
+}
+
+/* Arabic / RTL line-height bump for display headlines (×1.12 per Figma). */
+:lang(ar) :where(.text-display-xxxl) {
+	line-height: 62.72px;
+}
+:lang(ar) :where(.text-display-xxl) {
+	line-height: 53.76px;
+}
+:lang(ar) :where(.text-display-xl) {
+	line-height: 44.8px;
+}
+:lang(ar) :where(.text-display-l) {
+	line-height: 35.84px;
+}
+:lang(ar) :where(.text-display-m) {
+	line-height: 31.36px;
+}
+:lang(ar) :where(.text-display-s) {
+	line-height: 26.88px;
+}

@@ -1,0 +1,66 @@
+/* SegmentedControl — Figma node 6234:3570. Pill-style filled tab strip. */
+
+[data-yp-segmented] {
+	display: inline-flex;
+	gap: 8px;
+}
+
+[data-yp-segmented-cell] {
+	height: 40px;
+	padding-inline: 16px;
+	border: 0;
+	border-radius: 8px;
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 20px;
+	font-weight: 500;
+	letter-spacing: 0;
+	cursor: pointer;
+	white-space: nowrap;
+	background: var(--color-button-extra-3);
+	color: var(--color-fill-1);
+	transition:
+		background 0.2s ease,
+		color 0.2s ease,
+		transform 0.2s ease;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+[data-yp-segmented-cell][data-active] {
+	background: var(--color-fill-1);
+	color: var(--color-fill-inverted);
+	font-weight: 700;
+}
+
+@media (hover: hover) {
+	[data-yp-segmented-cell]:hover:not(:disabled):not([data-active]) {
+		background-image: linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.08));
+	}
+}
+
+[data-yp-segmented-cell]:active:not(:disabled) {
+	transform: scale(0.97);
+	transition-duration: 0.1s;
+}
+
+[data-yp-segmented-cell]:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 2px;
+}
+
+[data-yp-segmented-cell]:disabled {
+	cursor: not-allowed;
+	opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-yp-segmented-cell] {
+		transition:
+			background 0.15s ease,
+			color 0.15s ease;
+	}
+	[data-yp-segmented-cell]:active:not(:disabled) {
+		transform: none;
+	}
+}

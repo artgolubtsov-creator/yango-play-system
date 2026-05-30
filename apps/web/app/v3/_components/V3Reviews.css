@@ -1,0 +1,305 @@
+/* Reviews — breaks the all-black vertical rhythm with a Yango Purple →
+   Deep Purple ambient backdrop plus a noise overlay. Cards run in two
+   opposing marquee rows (testimonial.io / Stripe pattern). Each card is
+   a translucent glass tile: avatar + author + source chip in the head,
+   short quote below. Marquee pauses on hover and respects reduced-motion. */
+
+.v3-reviews {
+	position: relative;
+	isolation: isolate;
+	/* Clip both axes so the bg glow stays inside the section. The side
+	   bleed used to produce a horizontal scrollbar on mobile, and the
+	   top bleed tinted the posters section above (the glow visibly
+	   washed over the title cards). Containing it keeps the ambient
+	   backdrop a self-contained band. */
+	overflow: clip;
+}
+
+/* Glows only — no solid base, no grain. Sides bleed slightly past the
+   section edges so the radials reach the viewport edge; transparency
+   lets the page black show through underneath. The parent clips the
+   overflow, so the glow never spills onto neighbouring sections. */
+.v3-reviews-bg {
+	position: absolute;
+	/* Vertically flush with the section; only the sides bleed. */
+	inset: 0 -120px;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(
+			ellipse 50% 45% at 20% 30%,
+			rgb(129 25 233 / 0.65) 0%,
+			transparent 70%
+		),
+		radial-gradient(
+			ellipse 50% 45% at 80% 35%,
+			rgb(212 27 216 / 0.55) 0%,
+			transparent 70%
+		);
+}
+
+.v3-reviews-head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.v3-reviews-sub {
+	color: rgb(255 255 255 / 0.7);
+	font-weight: 500;
+	margin: 0;
+	max-width: 54ch;
+}
+
+@media (min-width: 768px) {
+	.v3-reviews-head {
+		gap: 12px;
+		margin-bottom: 20px;
+	}
+}
+
+/* Reviews section uses tighter block padding than other v3 sections — the
+   marquee is its own visual unit and doesn't need the full 80px breathing
+   room around the section frame. !important is required because the base
+   rule in v3.css also lives inside an @media block at the same specificity,
+   and source order alone wasn't reliably winning across SSR/hydration. */
+[data-v3] .v3-section.v3-reviews {
+	padding-block-start: 16px !important;
+	padding-block-end: 24px !important;
+}
+@media (min-width: 768px) {
+	[data-v3] .v3-section.v3-reviews {
+		padding-block-start: 24px !important;
+		padding-block-end: 40px !important;
+	}
+}
+
+/* === Marquee === */
+
+.v3-reviews-marquee {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	/* Full-bleed — the marquee uses the entire viewport width for the
+	   prairie effect, not the v3-shell. */
+	width: 100%;
+	overflow: hidden;
+	/* Force LTR layout inside the marquee so the flex track is anchored
+	   to the same edge in both reading directions. In RTL, an inherited
+	   `direction: rtl` flipped the track's start edge to the right, which
+	   shifted row 1 fully out of view at translateX(0) and made the first
+	   row appear as an empty band above the second row. Cards re-declare
+	   their own direction below so the quote text still reads right-to-
+	   left in Arabic. */
+	direction: ltr;
+	-webkit-mask-image: linear-gradient(
+		90deg,
+		transparent 0,
+		#000 8%,
+		#000 92%,
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		90deg,
+		transparent 0,
+		#000 8%,
+		#000 92%,
+		transparent 100%
+	);
+}
+
+@media (min-width: 1024px) {
+	.v3-reviews-marquee { gap: 20px; }
+}
+
+.v3-reviews-row {
+	overflow: hidden;
+}
+
+.v3-reviews-track {
+	display: flex;
+	gap: 16px;
+	width: max-content;
+	will-change: transform;
+	animation-duration: 60s;
+	animation-iteration-count: infinite;
+	animation-timing-function: linear;
+}
+
+@media (min-width: 1024px) {
+	.v3-reviews-track { gap: 20px; }
+}
+
+@keyframes v3-reviews-marquee-left {
+	from { transform: translateX(0); }
+	to   { transform: translateX(calc(-50% - 8px)); }
+}
+
+@keyframes v3-reviews-marquee-right {
+	from { transform: translateX(calc(-50% - 8px)); }
+	to   { transform: translateX(0); }
+}
+
+@media (min-width: 1024px) {
+	@keyframes v3-reviews-marquee-left {
+		from { transform: translateX(0); }
+		to   { transform: translateX(calc(-50% - 10px)); }
+	}
+	@keyframes v3-reviews-marquee-right {
+		from { transform: translateX(calc(-50% - 10px)); }
+		to   { transform: translateX(0); }
+	}
+}
+
+.v3-reviews-row[data-direction="left"] .v3-reviews-track {
+	animation-name: v3-reviews-marquee-left;
+}
+.v3-reviews-row[data-direction="right"] .v3-reviews-track {
+	animation-name: v3-reviews-marquee-right;
+}
+
+/* Second row at a slightly different tempo so the eye doesn't lock the
+   two together. */
+.v3-reviews-row[data-direction="right"] .v3-reviews-track {
+	animation-duration: 75s;
+}
+
+/* Marquee internals run in LTR (see direction override on .v3-reviews-
+   marquee). No keyframe swap needed for RTL — animation direction is
+   the same in both reading directions, content stays consistent. */
+
+.v3-reviews-marquee:hover .v3-reviews-track {
+	animation-play-state: paused;
+}
+
+/* === Card === */
+
+.v3-reviews-card {
+	flex: 0 0 auto;
+	width: 320px;
+	padding: 18px 20px 18px;
+	border-radius: 18px;
+	background: rgb(10 8 18 / 0.55);
+	border: 1px solid rgb(255 255 255 / 0.1);
+	-webkit-backdrop-filter: blur(16px) saturate(1.1);
+	backdrop-filter: blur(16px) saturate(1.1);
+	box-shadow: 0 18px 36px -16px rgb(0 0 0 / 0.5);
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1), border-color 240ms ease;
+}
+
+/* Marquee internals are forced to LTR (see .v3-reviews-marquee). When
+   the document is RTL we restore RTL flow inside each card so Arabic
+   quote text and author/badge order read right-to-left again. */
+[dir="rtl"] .v3-reviews-card { direction: rtl; }
+
+@media (min-width: 768px) {
+	.v3-reviews-card { width: 360px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.v3-reviews-card:hover {
+		transform: translateY(-3px);
+		border-color: rgb(255 255 255 / 0.22);
+	}
+}
+
+.v3-reviews-card-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.v3-reviews-avatar {
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	object-fit: cover;
+	object-position: center;
+	background: linear-gradient(135deg, #8119e9 0%, #d41bd8 100%);
+	box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
+	user-select: none;
+	display: block;
+}
+
+.v3-reviews-id {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	flex: 1;
+}
+
+.v3-reviews-author {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	color: #fff;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.v3-reviews-source {
+	display: inline-flex;
+}
+
+.v3-reviews-quote {
+	color: rgb(255 255 255 / 0.85);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.5;
+	margin: 0;
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+@media (min-width: 768px) {
+	.v3-reviews-quote { font-size: 15px; }
+}
+
+/* === Reveal-on-view === */
+
+@keyframes v3-reviews-rise {
+	from { opacity: 0; transform: translateY(20px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+.v3-reviews .v3-h2,
+.v3-reviews-sub,
+.v3-reviews-marquee {
+	opacity: 0;
+	transform: translateY(20px);
+}
+
+.v3-reviews[data-revealed="true"] .v3-h2 {
+	animation: v3-reviews-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.v3-reviews[data-revealed="true"] .v3-reviews-sub {
+	animation: v3-reviews-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) 80ms forwards;
+}
+.v3-reviews[data-revealed="true"] .v3-reviews-marquee {
+	animation: v3-reviews-rise 620ms cubic-bezier(0.23, 1, 0.32, 1) 160ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-reviews .v3-h2,
+	.v3-reviews-sub,
+	.v3-reviews-marquee {
+		opacity: 1;
+		transform: none;
+		animation: none;
+	}
+	.v3-reviews-track {
+		animation: none;
+	}
+}

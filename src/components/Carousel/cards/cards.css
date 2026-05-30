@@ -1,0 +1,262 @@
+/* Cards used inside Carousel — Figma 2:3590, 2:3685, 2:3792, 2:3750. */
+
+/* === Common card chrome === */
+
+[data-yp-card] {
+	display: block;
+	position: relative;
+	/* Brand rule: posters never get rounded corners. Square only. */
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	text-decoration: none;
+	transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-yp-card] img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+/* === Card meta (title + supplemental notes) ===
+ * Tucked under the cover. The title is white at 13/16 medium; notes pick
+ * up the brand "movies" purple #a332ff. Single-line clamp via webkit-box. */
+
+[data-yp-card-meta] {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding-block-start: 8px;
+	padding-inline-end: 8px;
+	font-family: var(--font-sans);
+	font-size: 13px;
+	line-height: 16px;
+	font-weight: 500;
+}
+
+[data-yp-card-title] {
+	color: #fff;
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Notes row sits in line under the title — flex-wrap so multiple chips fit
+ * side-by-side when there's room and stack only when forced by container
+ * width (Figma 7:7058 puts genre + year on the same row). */
+[data-yp-card-notes] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+[data-yp-card-note] {
+	color: #a332ff;
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* When the note hosts a tag / badge (any element child), drop the text
+ * chrome so the chip can paint its own background, border and shadow
+ * without being clipped by the wrapper. */
+[data-yp-card-note]:has(*) {
+	overflow: visible;
+	white-space: normal;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	[data-yp-card]:hover {
+		transform: translateY(-2px);
+	}
+}
+
+[data-yp-card]:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 4px;
+}
+
+/* === Poster (16:9) — fluid width with Figma max 324 === */
+
+[data-yp-card="poster"] {
+	width: clamp(220px, 22vw, 324px);
+}
+
+[data-yp-card="poster"] [data-yp-card-cover] {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+}
+
+/* === Vertical (2:3) — fluid width with Figma max 324 === */
+
+[data-yp-card="vertical"] {
+	width: clamp(140px, 16vw, 324px);
+}
+
+[data-yp-card="vertical"] [data-yp-card-cover] {
+	width: 100%;
+	aspect-ratio: 2 / 3;
+	overflow: hidden;
+}
+
+/* === Top-10 — wide (≥768px, Figma 2:3789) ===
+ *
+ * Card is a flex column: cover (digit + poster) on top, meta below.
+ *   • Cover is a fixed-aspect 324:224 frame.
+ *     - Digit slot 204×142 (≈63% × 63.4%), centered vertically at left.
+ *     - Poster 149×224 (≈46% × 100%) anchored to the logical end edge.
+ *     - Digit slot ends at 63%, poster starts at 54% → ~30px overlap zone.
+ *   • Meta (title + notes) sits under the poster, matching its width.
+ * `--yp-rank-z` is supplied by Top10Card from `100 - rank` so card #1
+ * stacks above #2 above #3 — keeps the numeral readable when the next
+ * card encroaches on the overlap zone (Figma applies the same z-stack on
+ * node 7:7066). */
+
+[data-yp-card="top10"] {
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	width: clamp(220px, 22vw, 324px);
+	background: transparent;
+	overflow: visible;
+	border-radius: 0;
+	z-index: var(--yp-rank-z, auto);
+}
+
+[data-yp-card="top10"] [data-yp-card-cover] {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 324 / 224;
+}
+
+[data-yp-card="top10"] [data-yp-top10-digit] {
+	position: absolute;
+	top: 50%;
+	inset-inline-start: 0;
+	width: calc(204 / 324 * 100%);
+	height: calc(142 / 224 * 100%);
+	transform: translateY(-50%);
+	z-index: 1;
+	overflow: hidden;
+}
+
+[data-yp-card="top10"] [data-yp-card-cover] > img {
+	position: absolute;
+	top: 0;
+	inset-inline-end: 0;
+	width: calc(149 / 324 * 100%);
+	height: 100%;
+	z-index: 2;
+}
+
+[data-yp-card="top10"] [data-yp-card-meta] {
+	width: calc(149 / 324 * 100%);
+	margin-inline-start: auto;
+}
+
+/* === Top-10 — condensed (<768px, Figma 7:7058) ===
+ *
+ * Container becomes a 148px poster column with 48px padding-inline-start
+ * reserved for the digit. The digit is positioned `left:-75px` of the
+ * cover so half of it spills into that gutter; the right ~30% overlaps
+ * the poster — same silhouette as the desktop card but at phone scale.
+ * Digit z-index is bumped above the poster so the glyph sits ON the
+ * artwork (Figma node z[4] over poster z[1]). */
+
+[data-yp-card="top10"][data-digit-type="condensed"] {
+	width: 148px;
+	padding-inline-start: 48px;
+}
+
+[data-yp-card="top10"][data-digit-type="condensed"] [data-yp-card-cover] {
+	aspect-ratio: 148 / 222;
+}
+
+[data-yp-card="top10"][data-digit-type="condensed"] [data-yp-card-cover] > img {
+	width: 100%;
+	height: 100%;
+	inset-inline-end: 0;
+	z-index: 1;
+}
+
+[data-yp-card="top10"][data-digit-type="condensed"] [data-yp-top10-digit] {
+	top: 50%;
+	inset-inline-start: -75px;
+	width: 110px;
+	height: calc(160 / 222 * 100%);
+	transform: translateY(-50%);
+	z-index: 4;
+	justify-content: flex-end;
+	overflow: visible;
+}
+
+[data-yp-card="top10"][data-digit-type="condensed"] [data-yp-card-meta] {
+	width: 100%;
+	margin-inline-start: 0;
+}
+
+/* === "Show all" terminal card === */
+
+[data-yp-card="show-all"] {
+	display: grid;
+	place-items: center;
+	background: rgb(255 255 255 / 0.04);
+}
+[data-yp-card="show-all"][data-orientation="poster"] {
+	width: clamp(220px, 22vw, 324px);
+	aspect-ratio: 16 / 9;
+}
+[data-yp-card="show-all"][data-orientation="vertical"] {
+	width: clamp(140px, 16vw, 324px);
+	aspect-ratio: 2 / 3;
+}
+
+[data-yp-show-all-stack] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+[data-yp-show-all-button] {
+	width: 60px;
+	height: 60px;
+	border-radius: 9999px;
+	background: rgb(31 31 31 / 0.95);
+	display: grid;
+	place-items: center;
+	color: #fff;
+	transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-yp-card="show-all"]:hover [data-yp-show-all-button] {
+	transform: scale(1.06);
+}
+[data-yp-card="show-all"]:active [data-yp-show-all-button] {
+	transform: scale(0.97);
+}
+
+[data-yp-show-all-label] {
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 18px;
+	font-weight: 500;
+	color: #fff;
+}
+
+[dir="rtl"] [data-yp-show-all-button] svg {
+	transform: scaleX(-1);
+}

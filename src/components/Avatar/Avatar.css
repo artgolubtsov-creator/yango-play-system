@@ -1,0 +1,17 @@
+/* Avatar — Figma node 4387:1733. v1: sizes + image only. */
+
+[data-yp-avatar] {
+	display: inline-block;
+	border-radius: 50%;
+	overflow: hidden;
+	background: var(--color-fill-8);
+	flex-shrink: 0;
+	vertical-align: middle;
+}
+
+[data-yp-avatar] > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}

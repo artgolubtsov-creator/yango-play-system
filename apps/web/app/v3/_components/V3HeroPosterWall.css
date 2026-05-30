@@ -1,0 +1,86 @@
+/* Marquee poster wall for V3Hero — fills the whole hero block.
+   Five rows alternating direction; each row scrolls one set width and loops. */
+
+.v3-poster-wall {
+	position: absolute;
+	inset: -10% -10%;            /* over-extend so the rotated corners reach outside the section */
+	overflow: hidden;
+	pointer-events: none;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 14px;
+	transform: rotate(-5deg) scale(1.2);
+	transform-origin: 50% 50%;
+}
+
+.v3-poster-row {
+	display: flex;
+	gap: 14px;
+	flex-shrink: 0;
+	width: max-content;
+	will-change: transform;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+}
+
+.v3-poster-row[data-dir="left"]  { animation-name: v3-marquee-left;  }
+.v3-poster-row[data-dir="right"] { animation-name: v3-marquee-right; }
+
+@keyframes v3-marquee-left {
+	from { transform: translateX(0); }
+	to   { transform: translateX(-50%); }
+}
+@keyframes v3-marquee-right {
+	from { transform: translateX(-50%); }
+	to   { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.v3-poster-row {
+		animation: none;
+		transform: translateX(-25%);
+	}
+}
+
+.v3-poster-tile {
+	display: block;
+	flex: 0 0 auto;
+	width: clamp(200px, 22vw, 300px);
+	aspect-ratio: 3 / 4;
+	background-size: cover;
+	background-position: center;
+	box-shadow:
+		0 20px 44px -18px rgb(0 0 0 / 0.6),
+		0 0 0 1px rgb(255 255 255 / 0.04) inset;
+}
+
+/* Veil — Netflix-grade: very heavy center pool (≥90% black), still substantial
+   at the edges (~40%) so the wall reads as "muted backdrop", not "billboard".
+   Plus top/bottom letterbox bands for cinema framing. */
+.v3-poster-veil {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(
+			ellipse 80% 70% at 50% 50%,
+			rgb(0 0 0 / 0.95) 0%,
+			rgb(0 0 0 / 0.85) 30%,
+			rgb(0 0 0 / 0.6) 60%,
+			rgb(0 0 0 / 0.4) 100%
+		),
+		linear-gradient(
+			180deg,
+			rgb(0 0 0 / 0.7) 0%,
+			rgb(0 0 0 / 0.1) 18%,
+			rgb(0 0 0 / 0.1) 75%,
+			rgb(0 0 0 / 0.85) 100%
+		);
+}
+
+@media (max-width: 767px) {
+	.v3-poster-veil {
+		background: linear-gradient(180deg, rgb(0 0 0 / 0.75) 0%, rgb(0 0 0 / 0.9) 60%, rgb(0 0 0 / 0.95) 100%);
+	}
+}

@@ -1,0 +1,98 @@
+/* v3 — block-by-block rebuild. Starts as a wireframe-port, each section
+   gets polished separately. Keep this file minimal — section-specific
+   styles belong in the section .tsx (or its own .css imported from .tsx). */
+
+[data-v3] {
+  --v3-hairline: rgb(255 255 255 / 0.08);
+  --v3-hairline-strong: rgb(255 255 255 / 0.16);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-v3] { scroll-behavior: auto; }
+}
+
+[data-v3] .v3-shell {
+  margin-inline: auto;
+  max-width: 1240px;
+  padding-inline: 24px;
+}
+@media (min-width: 640px) {
+  [data-v3] .v3-shell { padding-inline: 40px; }
+}
+
+[data-v3] .v3-section {
+  padding-block: 40px;
+}
+@media (min-width: 768px) {
+  [data-v3] .v3-section { padding-block: 80px; }
+}
+
+[data-v3] .v3-h2 {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: clamp(32px, 4.2vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--color-fill-1);
+}
+
+[data-v3] .v3-h3 {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--color-fill-1);
+}
+
+[data-v3] .v3-body {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-fill-3);
+}
+@media (min-width: 768px) {
+  [data-v3] .v3-body {
+    font-size: 18px;
+    line-height: 1.55;
+  }
+}
+
+/* Body-small: 15px on every breakpoint — for captions, dense bullet
+   lists, paywall meta. Sits between .v3-body (responsive) and
+   .v3-small (13px) in the DS. */
+[data-v3] .v3-body-s {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-fill-3);
+}
+
+[data-v3] .v3-small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-fill-4);
+}
+
+/* Hero copy entrance — staged rise-in of headline → body → CTAs → payments.
+   Emil curve, prefers-reduced-motion respected. */
+[data-v3] .v3-hero-copy > div > * {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: v3-hero-rise 0.7s var(--ease-out-strong) forwards;
+}
+[data-v3] .v3-hero-copy > div > *:nth-child(1) { animation-delay: 80ms;  }
+[data-v3] .v3-hero-copy > div > *:nth-child(2) { animation-delay: 160ms; }
+[data-v3] .v3-hero-copy > div > *:nth-child(3) { animation-delay: 240ms; }
+[data-v3] .v3-hero-copy > div > *:nth-child(4) { animation-delay: 320ms; }
+
+@keyframes v3-hero-rise {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-v3] .v3-hero-copy > div > * {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="robots" content="noindex, nofollow" />
+	<title>Yango Play Gift Cards (wireframe v4)</title>
+	<link rel="stylesheet" href="/wireframe/wireframe.css" />
+</head>
+<body>
+
+<!-- Wireframe banner -->
+<div class="wf-banner">
+	<strong>Wireframe v5</strong> — single-page paywall, copy refreshed by marketers. Country меняет валюту/цены, period меняет 1m/6m/12m. UAE имеет +1 Noon-карточку (все длительности; 6m/12m цены — finance pending), Oman — taxi cashback badge на Plus Basic. Копи-снапшот: <code>2026-05-04</code>
+</div>
+
+<!-- Header -->
+<header class="site-header">
+	<div class="shell site-header-inner">
+		<a href="/wireframe/" class="logo-block">[ logo ]</a>
+		<nav>
+			<ul class="nav-list">
+				<li><a href="#plans">Plans</a></li>
+				<li><a href="#how">How it works</a></li>
+				<li><a href="#faq">FAQ</a></li>
+			</ul>
+		</nav>
+		<div class="nav-right">
+			<details class="country-dropdown">
+				<summary class="country-pill"><span data-country-name>UAE</span> · <span data-country-currency>AED</span></summary>
+				<div class="country-menu" role="menu">
+					<div class="country-menu-head">Choose your country</div>
+					<button data-country-pick="AE" aria-current="true">
+						<span class="menu-flag"></span>
+						<span>UAE</span>
+						<span class="menu-meta">AED</span>
+					</button>
+					<button data-country-pick="EG">
+						<span class="menu-flag"></span>
+						<span>Egypt</span>
+						<span class="menu-meta">EGP</span>
+					</button>
+					<button data-country-pick="QA">
+						<span class="menu-flag"></span>
+						<span>Qatar</span>
+						<span class="menu-meta">QAR</span>
+					</button>
+					<button data-country-pick="KW">
+						<span class="menu-flag"></span>
+						<span>Kuwait</span>
+						<span class="menu-meta">KWD</span>
+					</button>
+					<button data-country-pick="OM">
+						<span class="menu-flag"></span>
+						<span>Oman</span>
+						<span class="menu-meta">OMR</span>
+					</button>
+				</div>
+			</details>
+		</div>
+	</div>
+</header>
+
+<!-- Hero -->
+<!--
+	Headline alternates (option 2 used by default — content-led, not payment-led):
+	  alt-A. "Watch. Listen. Play. All in one Yango Play code."
+	  alt-B. "All of Yango Play. One prepaid code."
+	Marketing originals (parked — over-promised "no card"):
+	  m1. "Get Yango Play Without Adding a Card."
+	  m2. "Your Premium Yango Play Pass Is Waiting."
+	  m3. "Your Yango Play Pass Is Waiting. Don't Miss It."
+-->
+<section class="hero">
+	<div class="shell">
+		<div class="hero-grid">
+			<div class="hero-copy">
+				<span class="eyebrow">Yango Play gift cards</span>
+				<h1 class="h-display">Get your Yango Play pass<br />— movies, music and anime</h1>
+				<p class="lede">
+					Get a prepaid code. Use it yourself or gift it — no direct subscription, no card saved, no auto-renewal, just premium entertainment.
+				</p>
+				<div class="hero-actions">
+					<a href="#plans" class="btn btn-primary btn-lg">Get the Code</a>
+					<a href="#how" class="btn btn-link">How does it work?</a>
+				</div>
+				<ul class="hero-trust">
+					<li>Code delivered in minutes by email &amp; WhatsApp</li>
+					<li>Pay once with card, Apple Pay, or Tabby</li>
+				</ul>
+			</div>
+			<div class="hero-visual">[ hero visual ]</div>
+		</div>
+	</div>
+</section>
+
+<!-- Killer USP -->
+<section>
+	<div class="shell">
+		<div class="section-head">
+			<h2 class="h-section">Premium Entertainment. Zero Subscription Pressure.</h2>
+			<p class="lede">Buy a prepaid code, redeem it in minutes, start streaming!</p>
+		</div>
+		<div class="feature-row">
+			<div class="feature-block">
+				<h3 class="h-card">Pay once</h3>
+				<p class="body">One clean payment unlocks your Yango Play code. No saved card, no recurring billing, no hidden follow-up charge.</p>
+			</div>
+			<div class="feature-block">
+				<h3 class="h-card">Stay in control</h3>
+				<p class="body">Your access runs for the duration you choose. When it's over, you decide if and when to come back.</p>
+			</div>
+			<div class="feature-block">
+				<h3 class="h-card">Start faster</h3>
+				<p class="body">Pay with card, Apple Pay, or Tabby, receive your code by email and WhatsApp, and start streaming in minutes.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Paywall -->
+<section id="plans" style="background: var(--surface); border-block: 1px solid var(--border);">
+	<div class="shell">
+		<div class="paywall-head">
+			<div>
+				<h2 class="h-section">Choose your Yango Play code</h2>
+				<p class="body" style="margin-top: var(--space-3);">
+					Pay once in <strong><span data-country-currency>AED</span></strong>. Get one code. No recurring charges.
+				</p>
+			</div>
+			<div class="period-control" role="group" aria-label="Subscription duration">
+				<button data-period-pick="1" aria-pressed="false">1 month</button>
+				<button data-period-pick="6" aria-pressed="false">6 months</button>
+				<button data-period-pick="12" aria-pressed="true">12 months <span class="save-tag">Best value</span></button>
+			</div>
+		</div>
+
+		<div class="product-grid">
+
+			<!-- Plus Basic -->
+			<div class="product-card" data-tier="plus_basic">
+				<span class="badge" data-empty></span>
+				<div class="product-head">
+					<div class="product-name">Yango Plus Basic</div>
+					<div class="product-duration"><span data-period-label>12 months</span> · Entertainment, music, and rides benefits</div>
+				</div>
+				<div class="product-price-block">
+					<div class="product-price">
+						<span data-country-currency>AED</span> <span data-price="plus_basic">211</span>
+					</div>
+					<div class="product-price-sub" data-permonth="plus_basic">AED 17.6 / month equivalent</div>
+				</div>
+				<div class="product-indicator" data-empty>
+					<span class="bundle-badge" data-oman-cashback hidden>Includes Yango taxi cashback</span>
+				</div>
+				<div class="product-includes">
+					<ul>
+						<li>Movies, series, anime, and live TV</li>
+						<li>Yango Music access included</li>
+						<li>Yango rides cashback</li>
+						<li>Stream on phone, tablet, smart TV, and web</li>
+						<li>2 simultaneous screens</li>
+					</ul>
+				</div>
+				<div class="product-cta">
+					<a href="#" class="btn btn-primary btn-block">Get Basic Code</a>
+				</div>
+			</div>
+
+			<!-- Plus Premium (FEATURED — middle) -->
+			<div class="product-card featured" data-tier="plus_premium">
+				<span class="badge">Most popular</span>
+				<div class="product-head">
+					<div class="product-name">Yango Plus Premium</div>
+					<div class="product-duration"><span data-period-label>12 months</span> · More screens, more quality, more benefits</div>
+				</div>
+				<div class="product-price-block">
+					<div class="product-price">
+						<span data-country-currency>AED</span> <span data-price="plus_premium">269</span>
+					</div>
+					<div class="product-price-sub" data-permonth="plus_premium">AED 22.4 / month equivalent</div>
+				</div>
+				<div class="product-indicator" data-empty></div>
+				<div class="product-includes">
+					<ul>
+						<li>Everything in Yango Plus Basic</li>
+						<li>Yango Music access included</li>
+						<li>Yango rides cashback</li>
+						<li>Early premieres and 4K streams</li>
+						<li>4 simultaneous screens</li>
+					</ul>
+				</div>
+				<div class="product-cta">
+					<a href="#" class="btn btn-primary btn-block">Get Premium Code</a>
+				</div>
+			</div>
+
+			<!-- Crunchyroll -->
+			<div class="product-card" data-tier="crunchyroll">
+				<span class="badge" data-empty></span>
+				<div class="product-head">
+					<div class="product-name">Yango Play x Crunchyroll</div>
+					<div class="product-duration"><span data-period-label>12 months</span> · Anime access through Yango Play</div>
+				</div>
+				<div class="product-price-block">
+					<div class="product-price">
+						<span data-country-currency>AED</span> <span data-price="crunchyroll">499</span>
+					</div>
+					<div class="product-price-sub" data-permonth="crunchyroll">AED 41.6 / month equivalent</div>
+				</div>
+				<div class="product-indicator" data-empty></div>
+				<div class="product-includes">
+					<ul>
+						<li>All Yango Play features</li>
+						<li>Ad-free anime catalog (Crunchyroll library)</li>
+						<li>Access via your Yango Play account</li>
+						<li>Yango Music access included</li>
+						<li>Yango rides cashback</li>
+					</ul>
+				</div>
+				<div class="product-cta">
+					<a href="#" class="btn btn-primary btn-block">Get Bundle Code</a>
+				</div>
+			</div>
+
+			<!-- UAE-only Noon bundle (currently 1mo only — pending Misha confirmation on full-duration expansion) -->
+			<div class="product-card" data-tier="noon_bundle" hidden>
+				<span class="bundle-badge">UAE only · Bundle</span>
+				<div class="product-head">
+					<div class="product-name">Yango Plus Basic + Noon Promo</div>
+					<div class="product-duration"><span data-period-label>1 month</span> · Entertainment, music, rides, and noon perks</div>
+				</div>
+				<div class="product-price-block">
+					<div class="product-price">
+						<span data-country-currency>AED</span> <span data-price="noon_bundle">39</span>
+					</div>
+				</div>
+				<div class="product-indicator" data-empty></div>
+				<div class="product-includes">
+					<ul>
+						<li>Everything in Yango Plus Basic</li>
+						<li>Yango Music access included</li>
+						<li>Yango rides cashback</li>
+						<li>noon one benefits</li>
+						<li>Perfect for users in UAE</li>
+					</ul>
+				</div>
+				<div class="product-cta">
+					<a href="#" class="btn btn-primary btn-block">Get Bundle Code</a>
+				</div>
+			</div>
+
+		</div>
+
+		<p class="small" style="margin-top: var(--space-5);" data-prices-status>
+			Prices for UAE based on v2 brief. Prices for other countries — finance to confirm. <span class="note">finance pending</span>
+		</p>
+	</div>
+</section>
+
+<!-- How it works -->
+<section id="how">
+	<div class="shell">
+		<div class="section-head">
+			<h2 class="h-section">Buy. Redeem. Play.</h2>
+		</div>
+		<div class="steps">
+			<div class="step">
+				<h3 class="h-card">Select your pass</h3>
+				<p class="body">Pick the plan and duration that fits you.</p>
+			</div>
+			<div class="step">
+				<h3 class="h-card">Pay with control</h3>
+				<p class="body">Pay with Card, Apple Pay, or Tabby (UAE). One secure payment. No card saved. No auto-renewal.</p>
+			</div>
+			<div class="step">
+				<h3 class="h-card">Receive your code</h3>
+				<p class="body">Your code is delivered by email and WhatsApp, and also shown on the order success page.</p>
+			</div>
+			<div class="step">
+				<h3 class="h-card">Play it</h3>
+				<p class="body">Redeem the code via the app or play.yango.com, sign in, go to Settings → Redeem code, enter it and unlock Yango Plus.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Top titles -->
+<section style="background: var(--surface); border-block: 1px solid var(--border);">
+	<div class="shell">
+		<div class="section-head">
+			<h2 class="h-section">What to watch first?</h2>
+			<p class="body">Here's the top titles in your country!</p>
+		</div>
+		<div class="titles-grid">
+			<div class="title-card">
+				<div class="title-poster"></div>
+				<div class="title-meta">
+					<div class="title-name">Batal Al Alam</div>
+					<div class="title-tag">Arab original drama</div>
+				</div>
+			</div>
+			<div class="title-card">
+				<div class="title-poster"></div>
+				<div class="title-meta">
+					<div class="title-name">Dune: Prophecy</div>
+					<div class="title-tag">International premiere</div>
+				</div>
+			</div>
+			<div class="title-card">
+				<div class="title-poster"></div>
+				<div class="title-meta">
+					<div class="title-name">One Piece</div>
+					<div class="title-tag">Crunchyroll anime</div>
+				</div>
+			</div>
+			<div class="title-card">
+				<div class="title-poster"></div>
+				<div class="title-meta">
+					<div class="title-name">[ live TV title ]</div>
+					<div class="title-tag">Live TV</div>
+				</div>
+			</div>
+			<div class="title-card">
+				<div class="title-poster"></div>
+				<div class="title-meta">
+					<div class="title-name">[ title 5 ]</div>
+					<div class="title-tag">Tag</div>
+				</div>
+			</div>
+		</div>
+		<p class="small" style="margin-top: var(--space-5);">
+			4–6 final titles per country region — pending content team. <span class="note">content pending</span>
+		</p>
+	</div>
+</section>
+
+<!-- Reviews -->
+<section>
+	<div class="shell">
+		<div class="section-head">
+			<h2 class="h-section">What viewers across MENA say</h2>
+		</div>
+		<div class="reviews-grid">
+			<div class="review-card">
+				<p class="body">"[Quote 1 — pull from UXR or support tickets, 2–3 sentences about the no-card-on-file relief or fast delivery]"</p>
+				<div class="review-author">
+					<div class="avatar"></div>
+					<span>Sara · Dubai</span>
+				</div>
+			</div>
+			<div class="review-card">
+				<p class="body">"[Quote 2 — a viewer's experience with annual Plus, framing around saving vs in-app sub]"</p>
+				<div class="review-author">
+					<div class="avatar"></div>
+					<span>Ahmed · Cairo</span>
+				</div>
+			</div>
+			<div class="review-card">
+				<p class="body">"[Quote 3 — gifting use case: parent gifting to a relative, redemption simplicity]"</p>
+				<div class="review-author">
+					<div class="avatar"></div>
+					<span>Layla · Muscat</span>
+				</div>
+			</div>
+		</div>
+		<div style="display: flex; gap: var(--space-3); margin-top: var(--space-5); align-items: center; font-size: 14px; color: var(--text-2);">
+			<span>★★★★★ 4.7</span>
+			<span>·</span>
+			<span>[N] reviews <span class="note">number TBD</span></span>
+		</div>
+	</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background: var(--surface); border-block: 1px solid var(--border);">
+	<div class="shell">
+		<div class="section-head">
+			<h2 class="h-section">Got questions?</h2>
+		</div>
+		<div class="faq">
+			<details>
+				<summary>When will I receive my code?</summary>
+				<p>Most orders are delivered within minutes after successful payment. Your code will be sent to the email address and WhatsApp number entered at checkout. It will also appear on the order success page.</p>
+			</details>
+			<details>
+				<summary>Can I use this code in another country?</summary>
+				<p>No. The code is tied to the country selected at purchase. For example, a UAE code only works for Yango Play accounts registered in the UAE.</p>
+			</details>
+			<details>
+				<summary>Can I buy this as a gift?</summary>
+				<p>Yes. Buy the code, then forward the email or WhatsApp message to the person you want to gift it to. They can redeem it on their own Yango Play account.</p>
+			</details>
+			<details>
+				<summary>Can existing subscribers use a gift code?</summary>
+				<p>Yes. If you have an active subscription, the code duration will be added to your account and start after your current term ends. If your subscription has expired, the code will reactivate it immediately.</p>
+			</details>
+			<details>
+				<summary>Which payment methods are accepted?</summary>
+				<p>We accept Visa, Mastercard, American Express, and Apple Pay in all supported countries. Tabby is available in the UAE only.</p>
+			</details>
+			<details>
+				<summary>Can I get a refund?</summary>
+				<p>Refunds are available for unused and unredeemed codes within 14 days of purchase. Once a code is redeemed, it cannot be refunded. <span class="note">Final wording from Legal</span></p>
+			</details>
+			<details>
+				<summary>What if my code doesn't work?</summary>
+				<p>Contact support with your order number, the code, a screenshot of the error if available, and the device or app version you used. We'll help fix the issue or issue a replacement if needed.</p>
+			</details>
+		</div>
+	</div>
+</section>
+
+<!-- Final CTA -->
+<section class="tight">
+	<div class="shell">
+		<div class="final-cta">
+			<h2 class="h-section">Ready to play? Get your code now.</h2>
+			<p class="body">Pay once, get your prepaid code in minutes, and unlock Yango Plus hassle-free.</p>
+			<a href="#plans" class="btn btn-primary btn-lg">Get My Code Now</a>
+			<p class="small">✓ Secure checkout · ✓ Pay once · ✓ Code delivered by email &amp; WhatsApp</p>
+		</div>
+	</div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+	<div class="shell">
+		<div class="footer-grid">
+			<div class="footer-col">
+				<h4>Yango Play</h4>
+				<ul>
+					<li><a href="#plans">Plans</a></li>
+					<li><a href="#how">How it works</a></li>
+					<li><a href="#faq">FAQ</a></li>
+				</ul>
+			</div>
+			<div class="footer-col">
+				<h4>Help</h4>
+				<ul>
+					<li><a href="#">Support center</a></li>
+					<li><a href="#">Contact us</a></li>
+					<li><a href="#">Country availability</a></li>
+				</ul>
+			</div>
+			<div class="footer-col">
+				<h4>Legal</h4>
+				<ul>
+					<li><a href="#">Terms of sale</a></li>
+					<li><a href="#">Gift code terms</a></li>
+					<li><a href="#">Refund policy</a></li>
+					<li><a href="#">Replacement policy</a></li>
+					<li><a href="#">Privacy policy</a></li>
+				</ul>
+			</div>
+			<div class="footer-col">
+				<h4>About</h4>
+				<ul>
+					<li><a href="https://play.yango.com">play.yango.com</a></li>
+					<li><a href="#">App Store</a></li>
+					<li><a href="#">Google Play</a></li>
+					<li><a href="#">AppGallery</a></li>
+					<li><a href="#">Instagram · TikTok · YouTube</a></li>
+				</ul>
+			</div>
+		</div>
+		<div class="footer-legal">
+			<span>© 2026 Yango Play. All rights reserved.</span>
+			<span>Issued by [Legal entity name <span class="note">TBD</span>]</span>
+		</div>
+	</div>
+</footer>
+
+<script>
+(function () {
+	const COUNTRIES = {
+		AE: { name: "UAE", currency: "AED" },
+		EG: { name: "Egypt", currency: "EGP" },
+		QA: { name: "Qatar", currency: "QAR" },
+		KW: { name: "Kuwait", currency: "KWD" },
+		OM: { name: "Oman", currency: "OMR" }
+	};
+
+	// Real prices for UAE (from v2 brief).
+	// Other countries: null → render as "—" until finance fills in.
+	const PRICES = {
+		AE: {
+			plus_basic:    { 1: 39, 6: 117, 12: 211 },
+			plus_premium:  { 1: 49, 6: 147, 12: 269 },
+			crunchyroll:   { 1: 49, 6: 147, 12: 499 },
+			// noon_bundle: 1mo from v2 brief; 6m/12m pending finance
+			noon_bundle:   { 1: 39, 6: null, 12: null }
+		},
+		EG: { plus_basic: null, plus_premium: null, crunchyroll: null },
+		QA: { plus_basic: null, plus_premium: null, crunchyroll: null },
+		KW: { plus_basic: null, plus_premium: null, crunchyroll: null },
+		OM: { plus_basic: null, plus_premium: null, crunchyroll: null }
+	};
+
+	let state = { country: "AE", period: 12 };
+
+	function update() {
+		const c = COUNTRIES[state.country];
+		const period = state.period;
+
+		// Country name + currency text
+		document.querySelectorAll("[data-country-name]").forEach(el => el.textContent = c.name);
+		document.querySelectorAll("[data-country-currency]").forEach(el => el.textContent = c.currency);
+
+		// Period label
+		const periodLabel = period === 1 ? "1 month" : period + " months";
+		document.querySelectorAll("[data-period-label]").forEach(el => el.textContent = periodLabel);
+
+		// Period button pressed state
+		document.querySelectorAll("[data-period-pick]").forEach(btn => {
+			btn.setAttribute("aria-pressed", btn.dataset.periodPick === String(period));
+		});
+
+		// Country menu current state
+		document.querySelectorAll("[data-country-pick]").forEach(btn => {
+			btn.setAttribute("aria-current", btn.dataset.countryPick === state.country);
+		});
+
+		// Prices
+		const tiers = ["plus_basic", "plus_premium", "crunchyroll"];
+		tiers.forEach(tier => {
+			const priceEl = document.querySelector("[data-price='" + tier + "']");
+			const subEl = document.querySelector("[data-permonth='" + tier + "']");
+			const tierPrices = PRICES[state.country][tier];
+			if (tierPrices && tierPrices[period] != null) {
+				priceEl.textContent = tierPrices[period];
+				if (subEl) {
+					if (period > 1) {
+						const perMonth = (tierPrices[period] / period).toFixed(1).replace(".0", "");
+						subEl.textContent = c.currency + " " + perMonth + " / month equivalent";
+						subEl.hidden = false;
+					} else {
+						subEl.hidden = true;
+					}
+				}
+			} else {
+				priceEl.textContent = "—";
+				if (subEl) {
+					subEl.textContent = "Pricing for " + c.name + " — pending finance";
+					subEl.hidden = false;
+				}
+			}
+		});
+
+		// UAE-only Noon bundle: visible for all durations in UAE
+		const noonCard = document.querySelector("[data-tier='noon_bundle']");
+		if (state.country === "AE") {
+			noonCard.hidden = false;
+			const noonPrice = PRICES.AE.noon_bundle[period];
+			const noonPriceEl = document.querySelector("[data-price='noon_bundle']");
+			noonPriceEl.textContent = noonPrice != null ? noonPrice : "—";
+		} else {
+			noonCard.hidden = true;
+		}
+
+		// Oman-only taxi cashback badge on Plus Basic
+		const cashbackEl = document.querySelector("[data-oman-cashback]");
+		const cashbackIndicator = cashbackEl.closest(".product-indicator");
+		if (state.country === "OM") {
+			cashbackEl.hidden = false;
+			cashbackIndicator.removeAttribute("data-empty");
+		} else {
+			cashbackEl.hidden = true;
+			cashbackIndicator.setAttribute("data-empty", "");
+		}
+	}
+
+	// Country menu — closes on selection
+	document.querySelectorAll("[data-country-pick]").forEach(btn => {
+		btn.addEventListener("click", e => {
+			state.country = btn.dataset.countryPick;
+			update();
+			const dropdown = btn.closest(".country-dropdown");
+			if (dropdown) dropdown.removeAttribute("open");
+		});
+	});
+
+	// Period pick
+	document.querySelectorAll("[data-period-pick]").forEach(btn => {
+		btn.addEventListener("click", e => {
+			state.period = Number(btn.dataset.periodPick);
+			update();
+		});
+	});
+
+	// Close country dropdown on outside click
+	document.addEventListener("click", e => {
+		document.querySelectorAll(".country-dropdown[open]").forEach(d => {
+			if (!d.contains(e.target)) d.removeAttribute("open");
+		});
+	});
+
+	// Initial render
+	update();
+})();
+</script>
+
+</body>
+</html>

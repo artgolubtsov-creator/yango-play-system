@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Yango Play</title>
+		<meta name="robots" content="noindex, nofollow" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<script>
+			window.SENTRY_ENV = location.hostname.startsWith("staging") ? "staging" : "production";
+			// Marketing/analytics trackers — load on prod hostname only (keeps staging out of GA/Ads/Clarity data).
+			window.IS_PROD = location.hostname === "getyangoplay.com" || location.hostname === "www.getyangoplay.com";
+		</script>
+		<script src="https://js.sentry-cdn.com/23f51c01434f1687fe88e9b98c76f7c2.min.js" crossorigin="anonymous" async></script>
+		<script>
+			window.sentryOnLoad = () => {
+				Sentry.init({
+					environment: window.SENTRY_ENV,
+					tracesSampleRate: 0,
+					beforeSend: (event) => {
+						const ua = navigator.userAgent || "";
+						if (/FBAN|FBAV|Instagram|TikTok|Twitter|Threads/i.test(ua)) {
+							const frames = event.exception?.values?.[0]?.stacktrace?.frames;
+							const own = frames?.some((f) => f.filename?.includes("getyangoplay"));
+							if (!own) return null;
+						}
+						return event;
+					},
+				});
+			};
+		</script>
+		<!-- Google Tag Manager (prod only) -->
+		<script>if(window.IS_PROD){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+		new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+		j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+		'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+		})(window,document,'script','dataLayer','GTM-TMHTGZ5F');}</script>
+		<!-- End Google Tag Manager -->
+		<script type="text/javascript">
+			if (window.IS_PROD) {
+				(function(c,l,a,r,i,t,y){
+					c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+					t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+					y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+				})(window, document, "clarity", "script", "wemgzlqlxj");
+			}
+		</script>
+		<style>
+			html, body { margin: 0; height: 100%; background: #0a0612; color: rgb(255 255 255 / 0.6); font: 500 14px/1.4 system-ui, -apple-system, sans-serif; }
+			body { display: grid; place-items: center; }
+		</style>
+	</head>
+	<body>
+		<!-- Google Tag Manager (noscript) -->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TMHTGZ5F"
+		height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+		<p>Yango Play — coming soon</p>
+	</body>
+</html>

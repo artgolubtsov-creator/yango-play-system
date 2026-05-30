@@ -1,0 +1,136 @@
+/* Shared title-detail dialog — used by V3TopTitles and V3HeroCarousel.
+   Native <dialog> centered via inset:0 + margin:auto. Poster banner top
+   with gradient fade into a body of pills, description, and Get Started
+   CTA that closes and scrolls to #plans. */
+
+.v3-title-dialog {
+	width: min(640px, calc(100vw - 32px));
+	max-height: calc(100dvh - 64px);
+	inset: 0;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 20px;
+	background: #0a0a10;
+	color: inherit;
+	overflow: hidden;
+	box-shadow: 0 32px 80px -16px rgb(0 0 0 / 0.8);
+
+	/* Both enter and exit transitions via the modern discrete-transition
+	   spec — `allow-discrete` keeps the dialog (and the ::backdrop) in
+	   the top layer until the opacity/transform animation finishes,
+	   instead of snapping off the moment `close()` runs. */
+	opacity: 0;
+	transform: translateY(12px) scale(0.98);
+	transition:
+		opacity 280ms cubic-bezier(0.23, 1, 0.32, 1),
+		transform 280ms cubic-bezier(0.23, 1, 0.32, 1),
+		display 280ms allow-discrete,
+		overlay 280ms allow-discrete;
+}
+
+.v3-title-dialog[open] {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+}
+
+@starting-style {
+	.v3-title-dialog[open] {
+		opacity: 0;
+		transform: translateY(12px) scale(0.98);
+	}
+}
+
+.v3-title-dialog::backdrop {
+	background: rgb(0 0 0 / 0);
+	-webkit-backdrop-filter: blur(0);
+	backdrop-filter: blur(0);
+	transition:
+		background-color 280ms ease,
+		-webkit-backdrop-filter 280ms ease,
+		backdrop-filter 280ms ease,
+		display 280ms allow-discrete,
+		overlay 280ms allow-discrete;
+}
+
+.v3-title-dialog[open]::backdrop {
+	background: rgb(0 0 0 / 0.72);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+@starting-style {
+	.v3-title-dialog[open]::backdrop {
+		background: rgb(0 0 0 / 0);
+		-webkit-backdrop-filter: blur(0);
+		backdrop-filter: blur(0);
+	}
+}
+
+.v3-title-dialog-inner {
+	display: flex;
+	flex-direction: column;
+	max-height: calc(100dvh - 64px);
+	overflow-y: auto;
+}
+
+.v3-title-dialog-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	z-index: 2;
+}
+
+.v3-title-dialog-close [data-yp-button] {
+	-webkit-backdrop-filter: blur(32px);
+	backdrop-filter: blur(32px);
+}
+
+.v3-title-dialog-poster {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	background-size: cover;
+	background-position: center 15%;
+	position: relative;
+}
+
+.v3-title-dialog-poster::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		180deg,
+		transparent 0%,
+		transparent 55%,
+		rgb(10 10 16 / 0.6) 80%,
+		#0a0a10 100%
+	);
+	pointer-events: none;
+}
+
+.v3-title-dialog-body {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 4px 28px 28px;
+}
+
+.v3-title-dialog-title {
+	color: var(--color-fill-1);
+	margin: 0;
+}
+
+.v3-title-dialog-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.v3-title-dialog-desc {
+	color: var(--color-fill-3);
+	margin: 0;
+}
+
+.v3-title-dialog-cta {
+	margin-top: 8px;
+}

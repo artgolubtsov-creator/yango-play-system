@@ -1,0 +1,129 @@
+/* Badge — Figma 8:7679. Pill / tag label, themable per tone. */
+
+[data-yp-badge] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	font-family: var(--font-sans);
+	font-weight: 500; /* Yango_Text Medium per Figma */
+	white-space: nowrap;
+	max-width: 100%;
+	user-select: none;
+	vertical-align: middle;
+	box-sizing: border-box;
+}
+
+[data-yp-badge-label] {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+[data-yp-badge-icon] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+[data-yp-badge-icon] > svg,
+[data-yp-badge-icon] > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+/* === Paywall — 28px pill with the Figma brand gradient (timers, CTAs) === */
+
+[data-yp-badge][data-tone="paywall"] {
+	height: 28px;
+	border-radius: 96px;
+	padding-block: 2px;
+	padding-inline: 12px;
+	font-size: 15px;
+	line-height: 20px;
+	color: #fff;
+	/* "Gradients/Yango/Paywall" — purple→pink→peach left-to-right. */
+	background-image: linear-gradient(
+		90deg,
+		#9c38ff 0%,
+		#9c38ff 38.3%,
+		#a832f7 53.77%,
+		#b72aec 66.4%,
+		#c537d6 74.07%,
+		#d445bf 80.63%,
+		#e656a2 86.76%,
+		#ef7487 92.95%,
+		#ffa858 100%
+	);
+}
+
+[data-yp-badge][data-tone="paywall"] [data-yp-badge-icon] {
+	width: 16px;
+	height: 16px;
+}
+
+/* === Tag tones (accent / secondary / primary) — 6px-radius small chip ===
+ * Shared geometry: padding 1px / 6px, font 13/18, optional 10×10 leading
+ * glyph. Differ only in fill/border/text colour and shadow. */
+
+[data-yp-badge][data-tone="accent"],
+[data-yp-badge][data-tone="secondary"],
+[data-yp-badge][data-tone="primary"] {
+	border-radius: 6px;
+	padding-block: 1px;
+	padding-inline: 6px;
+	font-size: 13px;
+	line-height: 18px;
+}
+
+[data-yp-badge][data-tone="accent"] [data-yp-badge-icon],
+[data-yp-badge][data-tone="secondary"] [data-yp-badge-icon],
+[data-yp-badge][data-tone="primary"] [data-yp-badge-icon] {
+	width: 10px;
+	height: 10px;
+}
+
+/* Stroke spec from Figma 8:7683 inspector:
+ *   linear-gradient stops white@100%, white@40% at 24%, white@80% at 100%
+ *   layer opacity 8%, lineWidth 0.67, position Inside.
+ * Effective alpha range ≈ 0.03–0.08 — barely-there hairline. We render it
+ * via the padding-box / border-box double-background trick so the border
+ * can be a gradient without losing border-radius.
+ *
+ * `--yp-tag-fill` is the per-tone interior colour painted into padding-box. */
+[data-yp-badge][data-tone="accent"],
+[data-yp-badge][data-tone="secondary"] {
+	border: 0.67px solid transparent;
+	background-image:
+		linear-gradient(var(--yp-tag-fill), var(--yp-tag-fill)),
+		linear-gradient(
+			to right,
+			rgb(255 255 255 / 0.08) 0%,
+			rgb(255 255 255 / 0.032) 24%,
+			rgb(255 255 255 / 0.064) 100%
+		);
+	background-origin: border-box;
+	background-clip: padding-box, border-box;
+}
+
+[data-yp-badge][data-tone="accent"] {
+	color: #e2bce8;
+	--yp-tag-fill: rgb(163 50 255 / 0.4);
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
+	box-shadow: 0 4px 8px rgb(206 71 255 / 0.1);
+}
+
+[data-yp-badge][data-tone="secondary"] {
+	color: #fff;
+	--yp-tag-fill: #242424;
+	box-shadow: 0 4px 10px rgb(255 255 255 / 0.06);
+}
+
+[data-yp-badge][data-tone="primary"] {
+	color: #000;
+	background: #fff;
+	box-shadow: 0 4px 10px rgb(255 255 255 / 0.08);
+}

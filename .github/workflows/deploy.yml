@@ -1,0 +1,279 @@
+name: Deploy (web + storybook + landing)
+
+on:
+  push:
+    branches: [main, staging]
+    paths-ignore:
+      - "**.md"
+      - "tasks/**"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: staging
+        type: choice
+        options: [staging, prod]
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: ${{ github.ref_name == 'main' && 'prod' || 'staging' }}
+    env:
+      TARGET_ENV: ${{ github.ref_name == 'main' && 'prod' || 'staging' }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so `git log before..HEAD` has commits to summarize for the Telegram deploy notification.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build storybook
+        env:
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_ENV: ${{ env.TARGET_ENV }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: michael-browk
+          SENTRY_PROJECT: yango-play-web
+        run: pnpm build-storybook
+
+      - name: Build Next.js app (apps/web)
+        # Phase 2: standalone server bundle. Env vars baked into the build
+        # are the NEXT_PUBLIC_* ones — runtime secrets (Shopify tokens) live
+        # in /etc/yango-play/.env.{prod,staging} on the droplet and are read
+        # by PM2 via env_file, never touched by CI.
+        env:
+          NEXT_PUBLIC_GTM_CONTAINER_ID: GTM-TMHTGZ5F
+          NEXT_PUBLIC_CLARITY_PROJECT_ID: wemgzlqlxj
+          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: michael-browk
+          SENTRY_PROJECT: yango-play-web
+        run: pnpm --filter web build
+
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.YANGO_PLAY_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H 139.59.68.250 >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Resolve target paths
+        run: |
+          if [ "$TARGET_ENV" = "prod" ]; then
+            echo "LANDING_PATH=/opt/yango-play-web/landing" >> $GITHUB_ENV
+            echo "STORYBOOK_PATH=/opt/yango-play-web/storybook" >> $GITHUB_ENV
+            echo "WEB_PATH=/opt/yango-play-web/prod/web" >> $GITHUB_ENV
+            echo "PM2_APP=yango-play-prod" >> $GITHUB_ENV
+            echo "LANDING_URL=https://getyangoplay.com/" >> $GITHUB_ENV
+            echo "STORYBOOK_URL=https://storybook.getyangoplay.com/" >> $GITHUB_ENV
+          else
+            echo "LANDING_PATH=/opt/yango-play-web/staging/landing" >> $GITHUB_ENV
+            echo "STORYBOOK_PATH=/opt/yango-play-web/staging/storybook" >> $GITHUB_ENV
+            echo "WEB_PATH=/opt/yango-play-web/staging/web" >> $GITHUB_ENV
+            echo "PM2_APP=yango-play-staging" >> $GITHUB_ENV
+            echo "LANDING_URL=https://staging.getyangoplay.com/" >> $GITHUB_ENV
+            echo "STORYBOOK_URL=https://staging-storybook.getyangoplay.com/" >> $GITHUB_ENV
+          fi
+
+      - name: Ensure remote dirs exist
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@139.59.68.250 \
+            "mkdir -p ${LANDING_PATH} ${STORYBOOK_PATH} ${WEB_PATH}"
+
+      - name: Deploy storybook
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            storybook-static/ \
+            root@139.59.68.250:${STORYBOOK_PATH}/
+
+      - name: Deploy landing
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            landing/ \
+            root@139.59.68.250:${LANDING_PATH}/
+
+      - name: Sync deploy assets from repo (nginx + pm2 configs)
+        # Source of truth for yango-play-*.conf + pm2-yango-play.config.cjs.
+        # sync-nginx.sh validates and reloads nginx. PM2 ecosystem file is
+        # consumed by the "Start or reload PM2" step below.
+        run: |
+          rsync -az \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            deploy/ \
+            root@139.59.68.250:/opt/yango-play-web/deploy/
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@139.59.68.250 \
+            "bash /opt/yango-play-web/deploy/sync-nginx.sh"
+
+      - name: Provision Next.js env file on droplet
+        # Per-env runtime config (Shopify tokens, etc.) is held in a GH Actions
+        # secret per env. Staging has YANGO_PLAY_ENV_STAGING; prod TBD. Skipping
+        # the step when its secret is empty keeps prod deploys safe until tokens
+        # land. The file goes to /etc/yango-play/.env.{prod,staging} chmod 600.
+        env:
+          ENV_CONTENT: ${{ env.TARGET_ENV == 'staging' && secrets.YANGO_PLAY_ENV_STAGING || secrets.YANGO_PLAY_ENV_PROD }}
+        run: |
+          if [ -z "$ENV_CONTENT" ]; then
+            echo "no env secret set for $TARGET_ENV — skipping env provision + Next.js deploy."
+            echo "SKIP_WEB=1" >> $GITHUB_ENV
+            exit 0
+          fi
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@139.59.68.250 \
+            "mkdir -p /etc/yango-play && chmod 700 /etc/yango-play"
+          printf '%s\n' "$ENV_CONTENT" | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@139.59.68.250 \
+            "cat > /etc/yango-play/.env.${TARGET_ENV} && chmod 600 /etc/yango-play/.env.${TARGET_ENV}"
+          echo "env file written to /etc/yango-play/.env.${TARGET_ENV}"
+
+      - name: Deploy Next.js app
+        if: env.SKIP_WEB != '1'
+        # Standalone bundle = self-contained server.js + minimal node_modules.
+        # We sync the standalone tree, then layer in .next/static and public/
+        # which Next.js intentionally leaves out of standalone to avoid double
+        # copies (they go alongside in the runtime layout).
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            apps/web/.next/standalone/ \
+            root@139.59.68.250:${WEB_PATH}/
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            apps/web/.next/static/ \
+            root@139.59.68.250:${WEB_PATH}/apps/web/.next/static/
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no" \
+            apps/web/public/ \
+            root@139.59.68.250:${WEB_PATH}/apps/web/public/
+
+      - name: Start or reload PM2 (yango-play Next.js)
+        if: env.SKIP_WEB != '1'
+        # Always reload via the ecosystem config (not by app name), so
+        # changes to node_args / env / script are picked up. `pm2 reload <file>`
+        # is idempotent — it starts the app if missing, reloads if present.
+        # `pm2 save` after first start so the app survives droplet reboots
+        # via the pm2-root systemd unit that runs `pm2 resurrect`.
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@139.59.68.250 bash -s <<EOF
+            set -e
+            CONFIG=/opt/yango-play-web/deploy/pm2-yango-play.config.cjs
+            if pm2 describe ${PM2_APP} > /dev/null 2>&1; then
+              pm2 reload "\$CONFIG" --only ${PM2_APP} --update-env
+            else
+              pm2 start "\$CONFIG" --only ${PM2_APP}
+              pm2 save
+            fi
+          EOF
+
+      - name: Verify
+        run: |
+          # Staging landing + staging storybook + prod storybook are all
+          # behind HTTP basic auth. Only prod landing is public.
+          if [ "$TARGET_ENV" = "staging" ]; then
+            LANDING_AUTH="-u michaelbrowk:${{ secrets.YANGO_PLAY_INTERNAL_BASIC_AUTH_PW }}"
+          else
+            LANDING_AUTH=""
+          fi
+          STORYBOOK_AUTH="-u michaelbrowk:${{ secrets.YANGO_PLAY_INTERNAL_BASIC_AUTH_PW }}"
+
+          # pm2 reload opens a 1-3s window where nginx 502s the upstream;
+          # Cloudflare can briefly cache that 502 too. Retry the smoke up
+          # to 5 times spaced 3s so we don't trip on transient unavailability.
+          landing_status=""
+          for attempt in 1 2 3 4 5; do
+            landing_status=$(curl -s $LANDING_AUTH -o /tmp/landing.html -w "%{http_code}" "${LANDING_URL}")
+            echo "landing ${LANDING_URL} → ${landing_status} (attempt ${attempt}/5)"
+            [ "$landing_status" = "200" ] && break
+            sleep 3
+          done
+          [ "$landing_status" = "200" ] || { echo "landing failed after 5 attempts"; exit 1; }
+
+          # When apps/web deployed, the landing URL should be served by Next.js,
+          # not the static "coming soon" page. <title> tag is a cheap discriminator:
+          # Next.js layout sets "Yango Play — Gift cards"; static landing uses
+          # plain "Yango Play".
+          if [ "$SKIP_WEB" != "1" ]; then
+            if grep -q "Gift cards" /tmp/landing.html; then
+              echo "landing body looks like Next.js app ✓"
+            else
+              echo "WARN: landing responded 200 but body does not match Next.js — nginx may still be serving static landing or proxy_pass is down"
+            fi
+          fi
+
+          # Storybook is static nginx — no pm2 reload, so transient 502 is
+          # unusual but still retry for parity / cheap insurance.
+          storybook=""
+          for attempt in 1 2 3 4 5; do
+            storybook=$(curl -s $STORYBOOK_AUTH -o /dev/null -w "%{http_code}" "${STORYBOOK_URL}")
+            echo "storybook ${STORYBOOK_URL} → ${storybook} (attempt ${attempt}/5)"
+            # 200 means auth succeeded (secret set correctly). 401 still means
+            # nginx + basic-auth gate are alive, which is a valid pass for the
+            # smoke — we just can't verify the body. Anything else = broken.
+            { [ "$storybook" = "200" ] || [ "$storybook" = "401" ]; } && break
+            sleep 3
+          done
+          { [ "$storybook" = "200" ] || [ "$storybook" = "401" ]; } || { echo "storybook failed after 5 attempts"; exit 1; }
+
+      - name: Post deploy notification to Telegram
+        # After Verify passes. POSTs to sentry-to-telegram worker → Telegram group.
+        # Fails open (continue-on-error) — a broken notification must never mark
+        # a successful deploy as failed.
+        if: success()
+        continue-on-error: true
+        run: |
+          HOST=$([ "$TARGET_ENV" = "prod" ] && echo "getyangoplay.com" || echo "staging.getyangoplay.com")
+
+          # Commits pushed in this CI run (github.event.before..github.sha).
+          # On first push to a new branch, `before` is all zeros — fall back to last commit only.
+          BEFORE='${{ github.event.before }}'
+          AFTER='${{ github.sha }}'
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            RANGE="$AFTER~1..$AFTER"
+          else
+            RANGE="$BEFORE..$AFTER"
+          fi
+
+          COMMITS_JSON=$(git log "$RANGE" --pretty=format:'{"subject":"%s","sha":"%h"}' 2>/dev/null | head -20 | jq -s '.' 2>/dev/null || echo '[]')
+
+          # Phase 1 is a static landing + Storybook — no Next.js pages to infer yet.
+          # Changed routes list is intentionally empty. Phase 2 (Next.js migration)
+          # should mirror Yasmina's app/[locale]/**/page.tsx heuristic here.
+          PAGES='[]'
+
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          COMPARE_URL="${{ github.server_url }}/${{ github.repository }}/compare/${BEFORE}...${AFTER}"
+
+          PAYLOAD=$(jq -cn \
+            --arg env "$TARGET_ENV" \
+            --arg host "$HOST" \
+            --arg project "yango-play-web" \
+            --arg run_url "$RUN_URL" \
+            --arg compare_url "$COMPARE_URL" \
+            --argjson commits "$COMMITS_JSON" \
+            --argjson pages "$PAGES" \
+            '{env: $env, project: $project, host: $host, commits: $commits, changed_pages: $pages, run_url: $run_url, compare_url: $compare_url}')
+
+          echo "Posting to alerts.getyasmina.com/deploy:"
+          echo "$PAYLOAD" | jq .
+          curl -sS -X POST https://alerts.getyasmina.com/deploy \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" || true

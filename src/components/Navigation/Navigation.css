@@ -1,0 +1,254 @@
+/* Navigation — Figma 1:3794 (desktop), 1:3925 (touch). */
+
+[data-yp-logo] {
+	color: #fff;
+	flex-shrink: 0;
+}
+
+/* === Language Switcher === */
+
+[data-yp-lang-switch] {
+	display: inline-flex;
+	align-items: center;
+	background: rgb(255 255 255 / 0.1);
+	border-radius: 9999px;
+}
+
+[data-yp-lang-switch] > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 0;
+	background: transparent;
+	color: #fff;
+	cursor: pointer;
+	font-family: var(--font-sans);
+	font-weight: 700;
+	border-radius: 9999px;
+	white-space: nowrap;
+	transition:
+		background 0.2s ease,
+		color 0.2s ease;
+}
+
+[data-yp-lang-switch] > button[data-active] {
+	background: #fff;
+	color: #000;
+}
+
+[data-yp-lang-switch][data-size="desktop"] {
+	height: 32px;
+	gap: 4px;
+	padding: 4px;
+}
+[data-yp-lang-switch][data-size="desktop"] > button {
+	height: 100%;
+	padding-inline: 8px;
+	font-size: 13px;
+	line-height: 16px;
+}
+
+[data-yp-lang-switch][data-size="touch"] {
+	height: 24px;
+	gap: 4px;
+	padding: 4px;
+}
+[data-yp-lang-switch][data-size="touch"] > button {
+	height: 100%;
+	padding-inline: 8px;
+	font-size: 11px;
+	line-height: 14px;
+}
+
+[data-yp-lang-switch] > button:focus-visible {
+	outline: 2px solid var(--color-accent-primary);
+	outline-offset: 2px;
+}
+
+/* (Tabs styles live in src/components/Tabs/Tabs.css — they are a primitive
+ *  used inside Navigation but reusable on its own.) */
+
+/* === Navigation frame === */
+
+[data-yp-nav] {
+	position: relative;
+	width: 100%;
+	color: #fff;
+	z-index: 10;
+	container-type: inline-size;
+	container-name: yp-nav;
+}
+
+[data-yp-nav-row] {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+[data-yp-nav][data-variant="desktop"] [data-yp-nav-row] {
+	max-width: 1440px;
+	margin-inline: auto;
+	/* Fluid horizontal padding: 60px at 1440 viewport down to 16px on phones. */
+	padding: 12px clamp(16px, 4.16vw, 60px);
+	min-height: 72px;
+}
+
+/* Touch variant: 2-row grid (logo+right on top, links underneath, left-aligned). */
+[data-yp-nav][data-variant="touch"] [data-yp-nav-row] {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	grid-template-areas:
+		"logo right"
+		"center center";
+	align-items: center;
+	height: auto;
+	padding: 5px 16px;
+	gap: 0;
+	row-gap: 5px;
+}
+
+/* Center slot does NOT expand — parent's `justify-content: space-between`
+ * distributes the leftover gap evenly between logo / links / right.
+ * Figma: 1:3889 (justify-between with 3 children). */
+[data-yp-nav-center] {
+	display: inline-flex;
+	align-items: center;
+}
+
+[data-yp-nav-right] {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+}
+
+/* Logo wrapper must be flex too — otherwise the inline `<a>` inherits a
+ * line-box (line-height 24) and adds a phantom descender below the SVG,
+ * pushing the visual centre of the wrapper above its bounding box and
+ * mis-aligning with the tabs row. */
+[data-yp-nav-logo] {
+	display: inline-flex;
+	align-items: center;
+}
+
+[data-yp-nav][data-variant="touch"] [data-yp-nav-logo] {
+	grid-area: logo;
+}
+[data-yp-nav][data-variant="touch"] [data-yp-nav-right] {
+	grid-area: right;
+	justify-self: end;
+	gap: 8px;
+}
+[data-yp-nav][data-variant="touch"] [data-yp-nav-center] {
+	grid-area: center;
+	flex: 0 0 auto;
+	width: 100%;
+	display: flex;
+	justify-content: flex-start;
+}
+
+/* Inside touch nav, the embedded Tabs primitive starts at the leading edge. */
+[data-yp-nav][data-variant="touch"] [data-yp-tabs] {
+	justify-content: flex-start;
+}
+
+/* === Adaptive desktop ===
+ * When the desktop variant is rendered in a narrow container (≤768px wide),
+ * collapse to the same 2-row grid layout as `touch`: logo + right cluster
+ * on top, links scrolling horizontally underneath. Children keep their
+ * desktop sizing — pass `variant="touch"` for fully sized-down children.
+ *
+ * Container queries (not media queries) so the nav can sit in a sidebar
+ * or split-pane and adapt to its slot, not the viewport.
+ */
+@container yp-nav (max-width: 1100px) {
+	[data-yp-nav][data-variant="desktop"] [data-yp-nav-row] {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		grid-template-areas:
+			"logo right"
+			"center center";
+		align-items: center;
+		min-height: 0;
+		padding-block: 8px;
+		row-gap: 8px;
+	}
+	[data-yp-nav][data-variant="desktop"] [data-yp-nav-logo] {
+		grid-area: logo;
+	}
+	[data-yp-nav][data-variant="desktop"] [data-yp-nav-right] {
+		grid-area: right;
+		justify-self: end;
+	}
+	[data-yp-nav][data-variant="desktop"] [data-yp-nav-center] {
+		grid-area: center;
+		width: 100%;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	[data-yp-nav][data-variant="desktop"]
+		[data-yp-nav-center]::-webkit-scrollbar {
+		display: none;
+	}
+	[data-yp-nav][data-variant="desktop"] [data-yp-tabs] {
+		justify-content: flex-start;
+	}
+}
+
+/* === Background === */
+
+[data-yp-nav-bg] {
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 110px;
+	pointer-events: none;
+}
+
+[data-yp-nav][data-variant="touch"] [data-yp-nav-bg] {
+	height: 88px;
+}
+
+/*
+ * Progressive backdrop blur. backdrop-filter applies uniformly to the
+ * whole element, so a single mask just fades the layer's *coverage* —
+ * not the blur radius itself. To get a true intensity ramp (sharp at
+ * bottom, heavily blurred at top), stack multiple layers each with a
+ * larger blur radius, masked to a band that gets narrower as the radius
+ * grows. Browser does only one composite per layer; cheap on GPU.
+ */
+[data-yp-nav-bg-blur] {
+	position: absolute;
+	inset: 0;
+}
+
+[data-yp-nav-bg-blur] > div {
+	position: absolute;
+	inset: 0;
+}
+
+[data-yp-nav-bg-blur] > div[data-stage="1"] {
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 100%, transparent 100%);
+	mask: linear-gradient(180deg, #000 0%, #000 100%, transparent 100%);
+}
+[data-yp-nav-bg-blur] > div[data-stage="2"] {
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 75%, transparent 100%);
+	mask: linear-gradient(180deg, #000 0%, #000 75%, transparent 100%);
+}
+[data-yp-nav-bg-blur] > div[data-stage="3"] {
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 50%, transparent 75%);
+	mask: linear-gradient(180deg, #000 0%, #000 50%, transparent 75%);
+}
+[data-yp-nav-bg-blur] > div[data-stage="4"] {
+	-webkit-backdrop-filter: blur(24px);
+	backdrop-filter: blur(24px);
+	-webkit-mask: linear-gradient(180deg, #000 0%, #000 25%, transparent 50%);
+	mask: linear-gradient(180deg, #000 0%, #000 25%, transparent 50%);
+}
